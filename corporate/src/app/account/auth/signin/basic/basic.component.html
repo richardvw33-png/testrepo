@@ -1,0 +1,143 @@
+<div class="auth-page-wrapper py-5 d-flex align-items-center min-vh-100">
+
+  <!-- Fondo Minimalista -->
+  <div class="auth-one-bg-position auth-one-bg" id="auth-particles" 
+    style="background: #f4f7f9; height: 100vh;">
+    <div class="bg-overlay" style="background: rgba(10, 79, 161, 0.03);"></div>
+  </div>
+
+  <div class="auth-page-content w-100">
+    <div class="container">
+
+      <!-- Marca superior -->
+      <div class="text-center mb-4">
+        <div class="d-flex align-items-center justify-content-center gap-3 mb-2">
+          <div class="avatar-sm flex-shrink-0">
+            <span class="avatar-title rounded-circle bg-primary text-white fs-20 shadow-sm">
+              <i class="ri-drop-fill"></i>
+            </span>
+          </div>
+          <span class="fw-bold fs-22 text-body" style="letter-spacing:-0.02em;">SANTORIN <span class="text-primary">CARWASH</span></span>
+        </div>
+        <p class="text-muted fs-13 fw-medium">Plataforma de Gestión Operativa</p>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6 col-xl-5">
+          <div class="card border-0 shadow-lg">
+            <div class="card-body p-4 p-sm-5">
+              
+              <div class="text-center mb-4">
+                <h5 class="text-primary fw-bold fs-18 mb-1">Acceso al Sistema</h5>
+                <p class="text-muted fs-13">Ingrese sus credenciales corporativas</p>
+              </div>
+
+              @if(error) {
+                <div class="alert alert-danger border-0 rounded-3 mb-4 d-flex align-items-center gap-2 py-2" role="alert">
+                  <i class="ri-error-warning-line fs-16"></i>
+                  <span class="fs-12 fw-medium">{{ error }}</span>
+                </div>
+              }
+
+              <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+                <!-- Identificador de Usuario -->
+                <div class="mb-3">
+                  <label for="email" class="form-label">Usuario / Email</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light-subtle border-end-0 text-muted">
+                      <i class="ri-user-smile-line"></i>
+                    </span>
+                    <input
+                      type="text"
+                      class="form-control border-start-0 ps-0"
+                      id="email"
+                      placeholder="nombre@empresa.com"
+                      formControlName="name"
+                      [ngClass]="{ 'is-invalid': submitted && f['name'].errors }"
+                      autocomplete="email">
+                  </div>
+                  @if(submitted && f['name'].errors) {
+                    <div class="text-danger fs-11 mt-1">El usuario es obligatorio.</div>
+                  }
+                </div>
+
+                <!-- Credencial de Acceso -->
+                <div class="mb-4">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label for="password-input" class="form-label mb-0">Contraseña</label>
+                  </div>
+                  <div class="input-group auth-pass-inputgroup">
+                    <span class="input-group-text bg-light-subtle border-end-0 text-muted">
+                      <i class="ri-lock-2-line"></i>
+                    </span>
+                    <input
+                      [type]="fieldTextType ? 'text' : 'password'"
+                      class="form-control border-start-0 border-end-0 ps-0"
+                      id="password-input"
+                      placeholder="••••••••"
+                      formControlName="password"
+                      [ngClass]="{ 'is-invalid': submitted && f['password'].errors }"
+                      autocomplete="current-password">
+                    <button
+                      class="btn btn-light border border-start-0 text-muted"
+                      type="button"
+                      (click)="toggleFieldTextType()"
+                      tabindex="-1">
+                      <i [ngClass]="fieldTextType ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
+                    </button>
+                  </div>
+                  @if(submitted && f['password'].errors) {
+                    <div class="text-danger fs-11 mt-1">La contraseña es requerida.</div>
+                  }
+                </div>
+
+                <div class="form-check mb-4">
+                  <input class="form-check-input" type="checkbox" id="auth-remember-check">
+                  <label class="form-check-label text-muted fs-12" for="auth-remember-check">
+                    Mantener sesión activa por 30 días
+                  </label>
+                </div>
+
+                <div class="d-grid">
+                  <button
+                    class="btn btn-primary btn-lg shadow-sm"
+                    type="submit"
+                    [disabled]="loading">
+                    @if(loading) {
+                      <span class="spinner-border spinner-border-sm me-2"></span>
+                      Autenticando...
+                    } @else {
+                      <span>Iniciar Sesión</span>
+                      <i class="ri-arrow-right-line ms-2"></i>
+                    }
+                  </button>
+                </div>
+
+              </form>
+
+            </div>
+          </div>
+
+          <div class="mt-4 text-center">
+            <p class="mb-0 fs-12 text-muted">
+              ¿No tiene acceso? <span class="text-body fw-semibold">Contacte al administrador de TI</span>
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer Profesional -->
+  <footer class="footer position-absolute bottom-0 w-100 py-4" style="background: transparent;">
+    <div class="container text-center">
+      <p class="mb-0 fs-11 text-muted opacity-75">
+        &copy; {{ year }} Santorin CarWash &bull; Infraestructura de Gestión Segura &bull; v1.0.4
+      </p>
+    </div>
+  </footer>
+
+</div>

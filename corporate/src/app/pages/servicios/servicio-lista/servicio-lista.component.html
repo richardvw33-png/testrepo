@@ -1,0 +1,133 @@
+<div class="container-fluid py-4">
+
+  <!-- Header Dinámico -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-sm">
+      <div>
+        <h4 class="fw-bold text-body mb-1">Catálogo de Servicios</h4>
+        <p class="text-muted mb-0 fs-13">Definición de productos, tarifas y tiempos de ejecución operativa.</p>
+      </div>
+    </div>
+    <div class="col-sm-auto mt-3 mt-sm-0">
+      <button class="btn btn-primary shadow-sm px-4" (click)="abrirModal()">
+        <i class="ri-add-line me-1"></i> Nuevo Servicio
+      </button>
+    </div>
+  </div>
+
+  <!-- Barra de Filtros Avanzada -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+      <div class="row align-items-center g-3">
+        <div class="col-md">
+          <div class="search-box">
+            <input type="text" class="form-control border-light bg-light-subtle ps-5" 
+              placeholder="Filtrar por nombre de servicio o descripción..."
+              [(ngModel)]="busqueda" (input)="filtrar()">
+            <i class="ri-search-2-line search-icon text-muted ps-1"></i>
+          </div>
+        </div>
+        <div class="col-md-auto">
+          <div class="d-flex align-items-center gap-4">
+            <div class="form-check form-switch custom-switch-modern mb-0">
+              <input class="form-check-input" type="checkbox" id="chkSoloActivos"
+                [(ngModel)]="soloActivos" (change)="filtrar()">
+              <label class="form-check-label fs-13 fw-bold text-body" for="chkSoloActivos">Solo Vigentes</label>
+            </div>
+            <div class="vr text-muted opacity-25" style="height: 20px;"></div>
+            <div class="d-flex gap-2">
+              <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1">
+                {{ listaActivos }} ACTIVOS
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de Servicios Enterprise -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      @if(loading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="text-muted mt-3 fw-medium">Consultando catálogo...</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 300px;">Servicio / Descripción</th>
+                <th class="text-end" style="width: 150px;">Tarifa Base</th>
+                <th class="text-center" style="width: 150px;">Ejecución</th>
+                <th style="width: 150px;">Estado</th>
+                <th class="text-center" style="width: 120px;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for(item of listaFiltrada; track item.idServicio) {
+                <tr [class.bg-light-subtle]="!item.flagActivo" [class.bg-opacity-50]="!item.flagActivo">
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="avatar-xs flex-shrink-0">
+                        <span class="avatar-title rounded bg-primary-subtle text-terteary fw-bold border border-primary-subtle">
+                          <i class="ri-service-line fs-16"></i>
+                        </span>
+                      </div>
+                      <div>
+                        <h6 class="fs-14 mb-0 fw-bold text-body">{{ item.nombre }}</h6>
+                        <small class="text-muted text-truncate-two-lines" style="max-width: 250px;">
+                          {{ item.descripcion || 'Sin especificaciones técnicas registradas.' }}
+                        </small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-end">
+                    <h6 class="mb-0 fw-bold text-primary fs-14">S/ {{ item.precioBase | number:'1.2-2' }}</h6>
+                  </td>
+                  <td class="text-center">
+                    <span class="fs-13 text-body fw-medium">{{ item.duracionMinutos }} <small class="text-muted">min</small></span>
+                  </td>
+                  <td>
+                    <span class="badge {{ item.flagActivo ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} px-3 py-1">
+                      {{ item.flagActivo ? 'VIGENTE' : 'DESACTIVADO' }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="hstack gap-2 justify-content-center">
+                      <button class="btn btn-icon btn-sm btn-ghost-primary rounded-circle" (click)="abrirModal(item)" title="Configurar">
+                        <i class="ri-edit-2-line fs-16"></i>
+                      </button>
+                      <button class="btn btn-icon btn-sm btn-ghost-danger rounded-circle" (click)="eliminar(item)" title="Eliminar ítem">
+                        <i class="ri-delete-bin-line fs-16"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td colspan="5" class="text-center py-5">
+                    <div class="avatar-lg mx-auto mb-3">
+                      <div class="avatar-title bg-light-subtle text-muted display-4 rounded-circle">
+                        <i class="ri-search-eye-line"></i>
+                      </div>
+                    </div>
+                    <h5 class="text-muted">No se encontraron servicios</h5>
+                    <p class="text-muted fs-13 mb-4">Ajuste los criterios de búsqueda o verifique la vigencia de los ítems.</p>
+                    <button class="btn btn-primary px-4" (click)="busqueda=''; soloActivos=false; filtrar()">
+                      <i class="ri-refresh-line me-1"></i> Reestablecer Filtros
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+
+</div>

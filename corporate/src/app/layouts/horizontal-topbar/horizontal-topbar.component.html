@@ -1,0 +1,62 @@
+<div class="app-menu navbar-menu">
+    <div class="navbar-brand-box">
+        <a routerLink="/" class="logo logo-dark">
+            <span class="logo-sm"><i class="ri-drop-fill fs-22 text-primary"></i></span>
+            <span class="logo-lg d-flex align-items-center gap-2">
+                <i class="ri-drop-fill fs-20 text-primary"></i>
+                <span class="fw-bold fs-14">CAR WASH</span>
+            </span>
+        </a>
+        <a routerLink="/" class="logo logo-light">
+            <span class="logo-sm"><i class="ri-drop-fill fs-22 text-white"></i></span>
+            <span class="logo-lg d-flex align-items-center gap-2">
+                <i class="ri-drop-fill fs-20 text-white"></i>
+                <span class="fw-bold fs-14 text-white">CAR WASH</span>
+            </span>
+        </a>
+    </div>
+
+    <div id="scrollbar">
+        <div class="container-fluid">
+            <div id="two-column-menu"></div>
+            <ul class="navbar-nav" id="navbar-nav">
+                @for(item of menuItems; track $index) {
+                    @if(item.isTitle) {
+                        <li class="menu-title"><span>{{ item.label }}</span></li>
+                    } @else {
+                        <li class="nav-item">
+                            @if(hasItems(item)) {
+                                <a href="javascript:void(0);"
+                                   class="is-parent nav-link menu-link has-arrow"
+                                   aria-expanded="false"
+                                   (click)="toggleItem($event)">
+                                    <i class="{{ item.icon }} icon nav-icon"></i>
+                                    <span>{{ item.label }}</span>
+                                </a>
+                                <div class="collapse menu-dropdown" [id]="'submenu-' + $index">
+                                    <ul class="nav nav-sm flex-column" aria-expanded="false">
+                                        @for(subitem of item.subItems; track $index) {
+                                            <li class="nav-item">
+                                                <a [routerLink]="subitem.link"
+                                                   class="nav-link"
+                                                   [attr.data-parent]="subitem.parentId"
+                                                   (click)="updateActive($event)">
+                                                    {{ subitem.label }}
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            } @else {
+                                <a [routerLink]="item.link" class="nav-link menu-link">
+                                    <i class="{{ item.icon }} icon nav-icon"></i>
+                                    <span>{{ item.label }}</span>
+                                </a>
+                            }
+                        </li>
+                    }
+                }
+            </ul>
+        </div>
+    </div>
+</div>

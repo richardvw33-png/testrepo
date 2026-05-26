@@ -1,0 +1,126 @@
+<div class="modal-header bg-light-subtle p-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="avatar-sm flex-shrink-0">
+      <span class="avatar-title rounded-circle bg-info-bg-subtle text-info fs-22 shadow-sm border border-light-subtle">
+        <i class="ri-user-settings-line"></i>
+      </span>
+    </div>
+    <div>
+      <h5 class="modal-title fw-bold text-body mb-0">{{ item ? 'Gestionar Operador' : 'Nuevo Operador' }}</h5>
+      <p class="text-muted fs-12 mb-0">Identidad y credenciales de acceso</p>
+    </div>
+  </div>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body p-4 p-sm-5 bg-white">
+  @if(cargandoDatos) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-muted mt-3 fw-medium">Sincronizando registros...</p>
+    </div>
+  } @else {
+  <form [formGroup]="form" autocomplete="off">
+
+    <!-- Acciones Rápidas -->
+    <div class="d-flex align-items-center justify-content-between mb-4 p-2 px-3 bg-light-subtle rounded-3 border-dashed">
+      <div class="d-flex gap-4">
+        <div class="form-check form-switch custom-switch-modern">
+          <input class="form-check-input" type="checkbox" formControlName="flagActivo" id="chkActivoUser">
+          <label class="form-check-label fw-bold text-body fs-12" for="chkActivoUser">Usuario Activo</label>
+        </div>
+        <div class="form-check form-switch custom-switch-modern" *ngIf="false">
+          <input class="form-check-input" type="checkbox" formControlName="flagCorreoCredencial" id="chkCorreo">
+          <label class="form-check-label fw-bold text-body fs-12" for="chkCorreo">Notificar por Email</label>
+        </div>
+      </div>
+      <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1 fs-10 text-uppercase">
+        {{ item ? 'Edición' : 'Alta' }}
+      </span>
+    </div>
+
+    <!-- Identidad -->
+    <div class="mb-4">
+      <p class="form-section-title"><i class="ri-fingerprint-line me-1"></i> Identidad</p>
+      <div class="grid-form">
+        <div class="col-span-3">
+          <label class="form-label text-muted fs-12">Nombres <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="nombre" placeholder="Nombres" maxlength="100" [class.is-invalid]="submitted && f['nombre'].errors">
+        </div>
+        <div class="col-span-3">
+          <label class="form-label text-muted fs-12">Apellidos <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="apellido" placeholder="Apellidos" maxlength="100" [class.is-invalid]="submitted && f['apellido'].errors">
+        </div>
+        <div class="col-span-6">
+          <label class="form-label text-muted fs-12">Username (Email) <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="ri-user-line"></i></span>
+            <input type="email" class="form-control" formControlName="email" placeholder="Usuario" maxlength="100" [class.is-invalid]="submitted && f['email'].errors">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Organización -->
+    <div class="mb-4">
+      <p class="form-section-title"><i class="ri-building-line me-1"></i> Organización</p>
+      <div class="grid-form">
+        <div class="col-span-8">
+          <label class="form-label text-muted fs-12">Razón Social</label>
+          <input type="text" class="form-control bg-light-subtle" formControlName="nombreEmpresa" readonly>
+        </div>
+        <div class="col-span-4">
+          <label class="form-label text-muted fs-12">RUC</label>
+          <input type="text" class="form-control bg-light-subtle" formControlName="nroRuc" readonly>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seguridad -->
+    <div class="mb-0">
+      <p class="form-section-title"><i class="ri-shield-keyhole-line me-1"></i> Seguridad</p>
+      <div class="grid-form">
+        <div class="col-span-4">
+          <label class="form-label text-muted fs-12">Perfil</label>
+          <select class="form-select bg-light-subtle" formControlName="idRol" (change)="onRolChange()">
+            <option [ngValue]="null">Elegir...</option>
+            @for(r of roles; track r.idRol) { <option [ngValue]="r.idRol">{{ r.nombre }}</option> }
+          </select>
+        </div>
+        <div class="col-span-4">
+          <label class="form-label text-muted fs-12">Área</label>
+          <select class="form-select bg-light-subtle" formControlName="idArea">
+            <option [value]="0">Ninguna</option>
+            <option [value]="1">Administración</option>
+            <option [value]="2">Operaciones</option>
+          </select>
+        </div>
+        <div class="col-span-4">
+          <label class="form-label text-muted fs-12">Clave</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="ri-lock-line"></i></span>
+            <input [type]="verPassword ? 'text' : 'password'" class="form-control" formControlName="password" placeholder="••••••">
+            <button class="btn btn-outline-light border" type="button" (click)="verPassword = !verPassword">
+              <i [class]="verPassword ? 'ri-eye-off-line' : 'ri-eye-line'"></i>
+            </button>
+          </div>
+          <small class="text-muted fs-10 mt-1 d-block">
+            * {{ item ? 'Si se ingresa se actualiza, si no dejar en blanco' : 'Obligatorio para nuevos registros' }}
+          </small>
+        </div>
+      </div>
+    </div>
+
+  </form>
+  }
+</div>
+
+<div class="modal-footer bg-light-subtle p-4 justify-content-between">
+  <button type="button" class="btn btn-outline-dark px-4" (click)="activeModal.dismiss()">
+    <i class="ri-close-line me-1"></i>Cerrar
+  </button>
+  <button type="button" class="btn btn-primary px-5 shadow-sm" (click)="guardar()" [disabled]="guardando">
+    @if(guardando) { <span class="spinner-border spinner-border-sm me-2"></span> }
+    @else { <i class="ri-save-3-line me-1"></i> Confirmar }
+  </button>
+</div>

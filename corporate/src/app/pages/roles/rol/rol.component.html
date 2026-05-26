@@ -1,0 +1,147 @@
+<div class="modal-header bg-light-subtle p-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="avatar-sm flex-shrink-0">
+      <span class="avatar-title rounded-circle bg-primary-bg-subtle text-primary fs-22 shadow-sm border border-light-subtle">
+        <i class="ri-shield-keyhole-line"></i>
+      </span>
+    </div>
+    <div>
+      <h5 class="modal-title fw-bold text-body mb-0">{{ item ? 'Modificar Rol' : 'Nuevo Perfil' }}</h5>
+      <p class="text-muted fs-12 mb-0">Identidad y matriz de privilegios</p>
+    </div>
+  </div>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<!-- Tabs -->
+<div class="px-4 bg-light-subtle border-bottom">
+  <ul class="nav nav-tabs nav-tabs-custom border-bottom-0" role="tablist">
+    <li class="nav-item">
+      <a class="nav-link fw-semibold py-3" [class.active]="tabActivo === 1" (click)="tabActivo = 1" style="cursor:pointer">
+        <i class="ri-article-line me-2"></i>General
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link fw-semibold py-3" [class.active]="tabActivo === 2" (click)="tabActivo = 2" style="cursor:pointer">
+        <i class="ri-lock-password-line me-2"></i>Permisos
+        @if(opcionesCount > 0) { <span class="badge bg-primary text-white ms-2">{{ opcionesCount }}</span> }
+      </a>
+    </li>
+  </ul>
+</div>
+
+<div class="modal-body p-4 p-sm-5">
+  @if(cargandoDatos) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-muted mt-3 fw-medium">Cargando...</p>
+    </div>
+  } @else {
+
+  @if(tabActivo === 1) {
+    <form [formGroup]="form" autocomplete="off">
+
+      <!-- Acciones Rápidas -->
+      <div class="d-flex align-items-center justify-content-between mb-4 p-2 px-3 bg-light-subtle rounded-3 border-dashed">
+        <div class="d-flex gap-4">
+          <div class="form-check form-switch custom-switch-modern">
+            <input class="form-check-input" type="checkbox" formControlName="flagActivo" id="chkRolActivo">
+            <label class="form-check-label fw-bold text-body fs-12" for="chkRolActivo">Perfil Activo</label>
+          </div>
+        </div>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fs-10 text-uppercase">
+          {{ item ? 'Edición de Perfil' : 'Nuevo Registro' }}
+        </span>
+      </div>
+
+      <div class="mb-4">
+        <p class="form-section-title"><i class="ri-article-line me-1"></i> Datos del Perfil</p>
+        <div class="grid-form">
+          <div class="col-span-8">
+            <label class="form-label">Nombre del Rol <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="nombre" placeholder="Ej: Administrador Sistema" [class.is-invalid]="submitted && f['nombre'].errors">
+            <div class="invalid-feedback">El nombre es obligatorio.</div>
+          </div>
+          <div class="col-span-4">
+            <label class="form-label">Tipo de Usuario</label>
+            <select class="form-select bg-light-subtle" formControlName="idTipoUsuario">
+              <option [value]="101">Administrador</option>
+              <option [value]="102">Operativo</option>
+            </select>
+          </div>
+          <div class="col-span-12">
+            <label class="form-label">Descripción Técnica</label>
+            <textarea class="form-control" formControlName="descripcion" rows="3" placeholder="Detalle las responsabilidades de este perfil..."></textarea>
+          </div>
+        </div>
+      </div>
+    </form>
+  }
+
+  @if(tabActivo === 2) {
+    <div class="permission-tree">
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+          <h6 class="fw-bold text-body mb-0">Matriz de Accesos</h6>
+          <p class="text-muted fs-12 mb-0">Habilite módulos haciendo clic en los encabezados.</p>
+        </div>
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 border border-primary-subtle">
+          {{ opcionesCount }} SELECCIONADOS
+        </span>
+      </div>
+
+      <div class="vstack gap-2">
+        @for(padre of padresOpciones; track padre.idOpcion) {
+          <div class="tree-node-parent" [class.expanded]="expandedNodeId === padre.idOpcion">
+            <div class="node-header d-flex align-items-center justify-content-between" (click)="toggleNode(padre.idOpcion)">
+              <div class="d-flex align-items-center gap-3">
+                <div class="form-check mb-0">
+                  <input type="checkbox" class="form-check-input" 
+                    [checked]="isPadreSeleccionado(padre)" 
+                    (click)="$event.stopPropagation(); togglePadre(padre)">
+                </div>
+                <i class="{{ padre.icono || 'ri-folder-line' }} text-primary fs-18"></i>
+                <span class="fw-bold">{{ padre.nombre }}</span>
+              </div>
+              <i class="ri-arrow-{{ expandedNodeId === padre.idOpcion ? 'up' : 'down' }}-s-line text-muted fs-16"></i>
+            </div>
+
+            @if(expandedNodeId === padre.idOpcion && hijosDeOpcion(padre.idOpcion).length > 0) {
+              <div class="node-children">
+                <div class="grid-form">
+                  @for(hijo of hijosDeOpcion(padre.idOpcion); track hijo.idOpcion) {
+                    <div class="col-span-4">
+                      <div class="permission-item" [class.active]="isSeleccionada(hijo.idOpcion)" (click)="toggleOpcion(hijo.idOpcion)">
+                        <div class="form-check mb-0">
+                          <input type="checkbox" class="form-check-input" [checked]="isSeleccionada(hijo.idOpcion)" (click)="$event.stopPropagation()">
+                        </div>
+                        <label class="form-check-label fs-12 mb-0" style="cursor:pointer">{{ hijo.nombre }}</label>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  } 
+</div>
+
+<div class="modal-footer bg-light-subtle p-4 justify-content-between">
+  <button type="button" class="btn btn-outline-dark px-4" (click)="activeModal.dismiss()">
+    <i class="ri-close-line me-1"></i>Cerrar
+  </button>
+  <div class="d-flex gap-2">
+    @if(tabActivo === 1) {
+      <button type="button" class="btn btn-soft-primary px-4" (click)="tabActivo = 2">Siguiente <i class="ri-arrow-right-line ms-1"></i></button>
+    }
+    <button type="button" class="btn btn-primary px-4 shadow-sm" (click)="guardar()" [disabled]="guardando || cargandoDatos">
+      @if(guardando) { <span class="spinner-border spinner-border-sm me-2"></span> }
+      @else { <i class="ri-save-3-line me-1"></i> Confirmar }
+    </button>
+  </div>
+</div>

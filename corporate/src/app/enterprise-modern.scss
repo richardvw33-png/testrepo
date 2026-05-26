@@ -1,0 +1,266 @@
+/* 
+  ==========================================================================
+  ENTERPRISE MODERN STYLE GUIDE - REFINED INPUTS, TREE VIEW & CALENDAR
+  ========================================================================== 
+*/
+
+:root {
+  --ent-border-radius: 12px;
+  --ent-input-padding: 0.70rem 1rem;
+  --ent-card-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+  --ent-primary: #0a4fa1;
+  --ent-primary-light: rgba(10, 79, 161, 0.12);
+  --ent-bg-body: var(--vz-body-bg);
+  --ent-input-bg: var(--vz-input-bg);
+  --ent-input-border: var(--vz-border-color);
+}
+
+// ── Refined Forms & Validations ──────────────────────────────────────────
+
+.form-label {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--vz-body-color); 
+  margin-bottom: 0.6rem;
+  display: block;
+}
+
+.form-control, .form-select {
+  background-color: var(--vz-input-bg) !important;
+  border: 1px solid var(--vz-input-border) !important;
+  border-radius: 10px !important;
+  padding: 0.85rem 1.1rem !important; 
+  font-size: 14px !important;
+  height: calc(2.8rem + 2px) !important; 
+  color: var(--vz-body-color) !important;
+  width: 100% !important; 
+  transition: all 0.2s ease !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+
+  &::placeholder { color: var(--vz-secondary-color) !important; opacity: 0.7; }
+
+  &:focus {
+    background-color: var(--vz-input-focus-bg) !important;
+    border-color: var(--ent-primary) !important;
+    box-shadow: 0 0 0 4px var(--ent-primary-light) !important;
+    outline: none !important;
+  }
+
+  &.is-invalid {
+    border-color: var(--vz-danger) !important;
+    background-color: var(--vz-danger-bg-subtle) !important;
+    box-shadow: 0 0 0 3px rgba(var(--vz-danger-rgb), 0.08) !important;
+  }
+}
+
+textarea.form-control {
+  height: auto !important;
+  min-height: 100px !important;
+  resize: vertical !important;
+}
+
+// Mensajes de error automáticos y limpios
+.invalid-feedback {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--vz-danger) !important;
+  margin-top: 0.35rem !important;
+  display: none;
+}
+
+.is-invalid ~ .invalid-feedback,
+.is-invalid + .invalid-feedback {
+  display: block !important;
+}
+
+// ── Input Groups ──────────────────────────────────────────────────────────
+
+.input-group {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  border: 1px solid var(--vz-input-border) !important;
+  border-radius: 10px !important;
+  background-color: var(--vz-input-bg) !important;
+  transition: all 0.2s ease !important;
+  overflow: hidden !important;
+
+  .input-group-text, .form-control, .btn {
+    border: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    border-radius: 0 !important;
+  }
+
+  .input-group-text {
+    color: var(--vz-secondary-color) !important;
+    padding-left: 1rem !important;
+    padding-right: 0.5rem !important;
+    font-size: 18px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .form-control { flex: 1 !important; padding-left: 0.5rem !important; height: 100% !important; }
+
+  &:focus-within {
+    border-color: var(--ent-primary) !important;
+    box-shadow: 0 0 0 4px var(--ent-primary-light) !important;
+    transform: translateY(-1px);
+  }
+}
+
+// ── FullCalendar Overrides (Enterprise Theme) ─────────────────────────────
+
+.fc {
+  --fc-border-color: var(--vz-border-color);
+  --fc-daygrid-event-dot-width: 8px;
+  --fc-list-event-dot-width: 10px;
+  --fc-button-bg-color: var(--vz-card-bg);
+  --fc-button-border-color: var(--vz-border-color);
+  --fc-button-hover-bg-color: var(--vz-light);
+  --fc-button-active-bg-color: var(--vz-primary-bg-subtle);
+  --fc-button-text-color: var(--vz-body-color);
+  
+  .fc-toolbar-title { font-size: 1.25rem !important; font-weight: 700; color: var(--vz-heading-color); }
+  
+  .fc-button {
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    text-transform: capitalize !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
+    &:focus { box-shadow: none !important; }
+  }
+
+  .fc-button-primary:not(:disabled).fc-button-active,
+  .fc-button-primary:not(:disabled):active {
+    background-color: var(--vz-primary-bg-subtle) !important;
+    color: var(--vz-primary) !important;
+    border-color: var(--vz-primary) !important;
+  }
+
+  .fc-daygrid-day.fc-day-today { background-color: var(--vz-info-bg-subtle) !important; }
+
+  .fc-event {
+    border-radius: 6px !important;
+    padding: 2px 4px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    border: none !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
+  }
+
+  .fc-col-header-cell {
+    background-color: var(--vz-light) !important;
+    padding: 12px 0 !important;
+    font-weight: 700 !important;
+    color: var(--vz-secondary-color) !important;
+    text-transform: uppercase !important;
+    font-size: 11px !important;
+    letter-spacing: 0.05em !important;
+  }
+}
+
+// ── Permission Tree View (Accordion Style) ────────────────────────────────
+
+.permission-tree {
+  .tree-node-parent {
+    border: 1px solid var(--vz-border-color);
+    border-radius: 10px;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    background: var(--vz-card-bg);
+    transition: all 0.2s ease;
+
+    &.expanded { border-color: var(--vz-primary); box-shadow: 0 4px 12px rgba(var(--vz-primary-rgb), 0.05); }
+
+    .node-header {
+      background: var(--vz-light-bg-subtle);
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      color: var(--vz-heading-color);
+      cursor: pointer;
+      &:hover { background: var(--vz-light); }
+    }
+
+    .node-children {
+      padding: 1.5rem;
+      background: var(--vz-card-bg);
+      border-top: 1px solid var(--vz-border-color);
+      animation: slideDown 0.2s ease-out;
+    }
+  }
+
+  .permission-item {
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    border: 1px dashed var(--vz-border-color);
+    transition: all 0.2s;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    &:hover { background: var(--vz-light); border-style: solid; border-color: var(--vz-primary); }
+    &.active { background: var(--vz-primary-bg-subtle); border-color: var(--vz-primary-border-subtle); border-style: solid; .form-check-label { color: var(--vz-primary); font-weight: 600; } }
+  }
+}
+
+@keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+// ── Grid System ──────────────────────────────────────────────────────────
+
+.grid-form {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr); 
+  gap: 1.25rem 1.5rem;
+  width: 100%;
+}
+
+.col-span-12 { grid-column: span 12; }
+.col-span-8  { grid-column: span 8; }
+.col-span-6  { grid-column: span 6; }
+.col-span-4  { grid-column: span 4; }
+.col-span-3  { grid-column: span 3; }
+.col-span-2  { grid-column: span 2; }
+
+@media (max-width: 992px) { .col-span-4, .col-span-3 { grid-column: span 6; } }
+@media (max-width: 576px) { [class*="col-span-"] { grid-column: span 12 !important; } }
+
+.form-section-title {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--vz-secondary-color);
+  letter-spacing: 0.05em;
+  margin-top: 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--vz-border-color);
+}
+
+// ── Authentication Overrides ─────────────────────────────────────────────
+
+.auth-one-bg {
+  background-image: none !important;
+  background-color: #1e263d !important; // Fondo oscuro corporativo
+  
+  .bg-overlay {
+    background: none !important;
+    opacity: 1 !important;
+  }
+}
+
+.auth-one-bg-position {
+  height: 100% !important;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+
+.bg-teal-bg-subtle { background-color: var(--vz-success-bg-subtle) !important; }
+.bg-primary-bg-subtle { background-color: var(--vz-primary-bg-subtle) !important; }
+.bg-light-subtle { background-color: var(--vz-light-bg-subtle) !important; }
+.border-dashed { border: 1px dashed var(--vz-border-color) !important; }
+.custom-switch-modern .form-check-input { width: 2.5em; height: 1.25em; cursor: pointer; }

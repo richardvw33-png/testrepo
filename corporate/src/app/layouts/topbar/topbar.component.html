@@ -1,0 +1,130 @@
+<header id="page-topbar" data-scroll-header (window:scroll)="windowScroll()">
+    <div class="layout-width">
+        <div class="navbar-header">
+
+            <div class="d-flex align-items-center">
+                <!-- Logo horizontal -->
+                <div class="navbar-brand-box horizontal-logo">
+                    <a routerLink="/dashboard" class="logo logo-dark">
+                        <span class="logo-sm">
+                            <i class="ri-drop-fill fs-22 text-primary"></i>
+                        </span>
+                        <span class="logo-lg d-flex align-items-center gap-2">
+                            <i class="ri-drop-fill fs-20 text-primary"></i>
+                            <span class="fw-bold fs-14">SANTORIN</span>
+                        </span>
+                    </a>
+                    <a routerLink="/dashboard" class="logo logo-light">
+                        <span class="logo-sm">
+                            <i class="ri-drop-fill fs-22 text-white"></i>
+                        </span>
+                        <span class="logo-lg d-flex align-items-center gap-2">
+                            <i class="ri-drop-fill fs-20 text-white"></i>
+                            <span class="fw-bold fs-14 text-white">SANTORIN</span>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Hamburger -->
+                <button type="button" class="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger"
+                    id="topnav-hamburger-icon" (click)="toggleMobileMenu($event)">
+                    <span class="hamburger-icon">
+                        <span></span><span></span><span></span>
+                    </span>
+                </button>
+
+                <!-- Nombre del sistema (desktop) -->
+                <div class="d-none d-md-flex align-items-center ms-2 gap-2">
+                    <span class="vr opacity-25"></span>
+                    <div>
+                        <p class="fw-bold fs-13 mb-0 text-body" style="line-height:1.1;">SANTORIN CAR WASH</p>
+                        <p class="fs-10 text-muted mb-0">Sistema de Gestión</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-1">
+
+                <!-- Indicador sistema activo (desktop) -->
+                <div class="d-none d-lg-flex align-items-center me-2">
+                    <span class="badge bg-success-subtle text-success d-flex align-items-center gap-1 px-2 py-1 fs-11">
+                        <span class="rounded-circle bg-success d-inline-block" style="width:6px;height:6px;"></span>
+                        Sistema activo
+                    </span>
+                </div>
+
+                <!-- Fullscreen -->
+                <div class="header-item d-none d-sm-flex">
+                    <button type="button"
+                        class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle"
+                        title="Pantalla completa"
+                        (click)="fullscreen()">
+                        <i class="bx bx-fullscreen fs-20"></i>
+                    </button>
+                </div>
+
+                <!-- Dark/Light Mode -->
+                <div class="header-item d-none d-sm-flex">
+                    <button type="button"
+                        class="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle"
+                        [title]="isDarkMode ? 'Modo claro' : 'Modo oscuro'"
+                        (click)="toggleDarkMode()">
+                        <i class="bx fs-20" [ngClass]="isDarkMode ? 'bx-sun' : 'bx-moon'"></i>
+                    </button>
+                </div>
+
+                <!-- Separador -->
+                <div class="d-none d-sm-flex">
+                    <span class="vr opacity-25 my-2"></span>
+                </div>
+
+                <!-- Usuario dropdown -->
+                <div class="header-item" ngbDropdown>
+                    <button type="button" class="btn px-2" id="page-header-user-dropdown" ngbDropdownToggle>
+                        <span class="d-flex align-items-center gap-2">
+                            <!-- Avatar con gradiente e inicial -->
+                            <span class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white fs-14"
+                                style="width:36px;height:36px;background:linear-gradient(135deg,#405189,#0ab39c);flex-shrink:0;">
+                                {{ (usuario?.nombre || 'U').charAt(0).toUpperCase() }}
+                            </span>
+                            <span class="text-start d-none d-xl-block">
+                                <span class="fw-semibold fs-13 d-block lh-1 mb-1">{{ usuario?.nombre || 'Usuario' }}</span>
+                                <span class="fs-11 text-muted">
+                                    <span class="badge bg-primary-subtle text-primary px-1 py-0">{{ usuario?.rol || 'Sistema' }}</span>
+                                </span>
+                            </span>
+                            <i class="ri-arrow-down-s-line text-muted d-none d-xl-block"></i>
+                        </span>
+                    </button>
+
+                    <div ngbDropdownMenu class="dropdown-menu-end" style="min-width:220px;">
+
+                        <!-- Header del dropdown -->
+                        <div class="p-3 border-bottom"
+                            style="background:linear-gradient(135deg,#405189,#0ab39c);border-radius:4px 4px 0 0;">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white fs-16 flex-shrink-0"
+                                    style="width:40px;height:40px;background:rgba(255,255,255,0.2);">
+                                    {{ (usuario?.nombre || 'U').charAt(0).toUpperCase() }}
+                                </span>
+                                <div>
+                                    <p class="text-white fw-semibold fs-13 mb-0">{{ usuario?.nombre || 'Usuario' }}</p>
+                                    <p class="fs-11 mb-0" style="color:rgba(255,255,255,0.65);">{{ usuario?.rol || 'Sistema' }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dropdown-divider"></div>
+
+                        <a class="dropdown-item py-2 text-danger" href="javascript:void(0);" (click)="logout()">
+                            <i class="ri-logout-box-r-line fs-15 align-middle me-2"></i>
+                            <span class="align-middle fs-13">Cerrar Sesión</span>
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</header>

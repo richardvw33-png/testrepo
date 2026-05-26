@@ -1,0 +1,157 @@
+// Solo estilos propios — no se toca ninguna clase de Velzon
+
+.scw-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+}
+
+.scw-icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #405189 0%, #0ab39c 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(64, 81, 137, 0.3);
+  transition: all 0.3s ease;
+
+  &--light {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+  }
+}
+
+.scw-brand {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: inherit;
+
+  small {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    opacity: 0.5;
+    margin-top: -2px;
+  }
+}
+
+// Separador de logo mejorado
+.scw-logo-sep {
+  height: 1px;
+  margin: 0 16px 15px;
+  background: linear-gradient(90deg, transparent 0%, rgba(135, 138, 153, 0.15) 50%, transparent 100%);
+}
+
+// Etiquetas de sección
+.scw-section-label {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.2px !important;
+  text-transform: uppercase;
+  color: var(--vz-secondary-color);
+  opacity: 0.8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &::after {
+    content: "";
+    height: 1px;
+    flex-grow: 1;
+    background: rgba(135, 138, 153, 0.1);
+  }
+}
+
+// Iconos de navegación
+.scw-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  margin-right: 12px;
+  background: var(--vz-light-bg-subtle);
+  transition: all 0.2s ease;
+  
+  i {
+    font-size: 18px;
+    transition: transform 0.2s ease;
+  }
+}
+
+.nav-link:hover .scw-nav-icon {
+  background: var(--vz-primary-bg-subtle);
+  i { transform: scale(1.1); }
+}
+
+.nav-link.active .scw-nav-icon {
+  background: var(--vz-primary);
+  color: var(--vz-white);
+}
+
+// Pie del sidebar (Footer)
+.scw-sidebar-footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background: var(--vz-vertical-menu-bg);
+  border-top: 1px solid var(--vz-vertical-menu-item-active-bg);
+  z-index: 10;
+}
+
+.scw-footer-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.scw-footer-credit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scw-footer-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--vz-primary-bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vz-primary);
+  font-size: 16px;
+  box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+}
+
+.scw-footer-name {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vz-vertical-menu-item-color);
+  line-height: 1.2;
+}
+
+.scw-footer-role {
+  display: block;
+  font-size: 10px;
+  color: var(--vz-vertical-menu-sub-item-color);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+// Ajuste para scroll simplebar
+ngx-simplebar {
+  padding-bottom: 70px; // Espacio para el footer
+}

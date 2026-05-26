@@ -1,0 +1,146 @@
+<div class="modal-content border-0">
+    <div class="modal-header p-3 bg-primary-subtle">
+        <h5 class="modal-title" *ngIf="ticket">Ticket: {{ ticket.codigoTicket }} - {{ ticket.asunto }}</h5>
+        <h5 class="modal-title" *ngIf="loading && !ticket">Cargando información...</h5>
+        <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+    </div>
+    
+    <!-- Spinner de carga centralizado -->
+    <div *ngIf="loading" class="modal-body py-5 text-center">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <h5 class="mt-4">Por favor espere...</h5>
+        <p class="text-muted">Estamos recuperando la información detallada y el historial.</p>
+    </div>
+
+    <!-- Nav Tabs (Solo visibles cuando ya cargó) -->
+    <div class="modal-body p-0" *ngIf="!loading && ticket">
+        <ul class="nav nav-tabs nav-tabs-custom nav-success nav-justified" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link" [class.active]="activeTab === 1" (click)="activeTab = 1" href="javascript:void(0);" role="tab">
+                    <i class="ri-history-line me-1 align-bottom"></i> Resumen e Historial
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" [class.active]="activeTab === 2" (click)="activeTab = 2" href="javascript:void(0);" role="tab">
+                    <i class="ri-settings-3-line me-1 align-bottom"></i> Gestión de Seguimiento
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="modal-body" *ngIf="!loading && ticket">
+        <div class="tab-content text-muted">
+            
+            <!-- TAB 1: HISTORIAL Y RESUMEN -->
+            <div class="tab-pane" [class.active]="activeTab === 1" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card shadow-none border-0 mb-0">
+                            <div class="card-body p-0">
+                                <h6 class="mb-3 fw-semibold text-uppercase">Información General</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <p class="text-muted mb-1">Cliente</p>
+                                        <h6 class="fs-14">{{ ticket.nombreCliente || 'Sin especificar' }}</h6>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p class="text-muted mb-1">Pedido Relacionado</p>
+                                        <span class="badge bg-info-subtle text-info">{{ ticket.codigoPedido || 'N/A' }}</span>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p class="text-muted mb-1">Prioridad</p>
+                                        <span class="badge text-uppercase" [ngClass]="getPrioridadClass(ticket.idPrioridad)">
+                                            {{ ticket.nombrePrioridad }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4">
+                                    <h6 class="mb-3 fw-semibold text-uppercase">Descripción del Incidente</h6>
+                                    <div class="bg-light-subtle p-3 rounded border">
+                                        {{ ticket.descripcion || 'Sin descripción detallada.' }}
+                                    </div>
+                                </div>
+
+                                <div class="mt-4">
+                                    <h6 class="mb-3 fw-semibold text-uppercase">Línea de Tiempo (Auditoría)</h6>
+                                    <div class="acitivity-timeline py-3">
+                                        <div class="acitivity-item d-flex mb-4" *ngFor="let h of historial">
+                                            <div class="flex-shrink-0">
+                                                <div class="avatar-xs acitivity-avatar">
+                                                    <div class="avatar-title rounded-circle bg-primary-subtle text-primary">
+                                                        <i class="ri-history-line"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex-grow-1 ms-3">
+                                                <h6 class="mb-1 lh-base">
+                                                    <b>{{ h.nombreUsuario || 'Sin especificar' }}</b> 
+                                                    actualizó a 
+                                                    <span class="badge text-uppercase fs-10" [ngClass]="getEstadoClass(h.idEstadoNuevo)">
+                                                        {{ h.nombreEstadoNuevo }}
+                                                    </span>
+                                                </h6>
+                                                <p class="text-muted mb-1 italic">"{{ h.comentario || 'Sin comentario' }}"</p>
+                                                <small class="mb-0 text-muted"><i class="ri-time-line me-1"></i>{{ h.audFechaRegistro | date:'dd/MM/yyyy HH:mm' }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: GESTIÓN -->
+            <div class="tab-pane" [class.active]="activeTab === 2" role="tabpanel">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="card border border-dashed shadow-none">
+                            <div class="card-header bg-warning-subtle">
+                                <h6 class="card-title mb-0">Actualizar Estado y Asignación</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Nuevo Estado del Ticket</label>
+                                    <select class="form-control" [(ngModel)]="nuevoEstado">
+                                        <option [value]="20101">Pendiente</option>
+                                        <option [value]="20102">En Revisión</option>
+                                        <option [value]="20103">En Progreso</option>
+                                        <option [value]="20104">Resuelto</option>
+                                        <option [value]="20105">Cerrado</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Responsable Asignado</label>
+                                    <select class="form-control" [(ngModel)]="idAsignado">
+                                        <option [value]="0">-- Dejar sin asignar --</option>
+                                        <option *ngFor="let u of usuarios" [value]="u.idUsuario">{{ u.nombre }} {{ u.apellido }}</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Comentario de Gestión <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" rows="4" [(ngModel)]="comentario" 
+                                              placeholder="Escriba los motivos del cambio o acciones realizadas..."></textarea>
+                                </div>
+                                <div class="text-center mt-4">
+                                    <button class="btn btn-success w-lg" (click)="actualizarEstado()" [disabled]="procesando">
+                                        <i class="ri-save-line align-bottom me-1"></i> Guardar Cambios
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <div class="modal-footer" *ngIf="!loading">
+        <button type="button" class="btn btn-light" (click)="activeModal.close(true)">Cerrar</button>
+    </div>
+</div>

@@ -1,0 +1,129 @@
+<div class="auth-page-wrapper pt-5">
+  <div class="auth-one-bg-position auth-one-bg" id="auth-particles">
+    <div class="bg-overlay"></div>
+    <div class="shape">
+      <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 120">
+        <path d="M 0,36 C 144,53.6 432,123.2 720,124 C 1008,124.8 1296,56.8 1440,40L1440 140L0 140z"></path>
+      </svg>
+    </div>
+  </div>
+
+  <div class="auth-page-content">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="text-center mt-sm-5 mb-4 text-white-50">
+            <div>
+              <a routerLink="/" class="d-inline-block auth-logo text-white fw-bold fs-18">
+                <i class="ri-drop-fill me-2"></i>SANTORIN CAR WASH
+              </a>
+            </div>
+            <p class="mt-2 fs-14 fw-medium opacity-75">Sistema de Gestión</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6 col-xl-5">
+          <div class="card mt-4">
+            <div class="card-body p-4">
+
+              <div class="text-center mt-2">
+                <div class="avatar-lg mx-auto mb-3">
+                  <div class="avatar-title bg-success-subtle text-success rounded-circle fs-24">
+                    <i class="ri-shield-keyhole-line"></i>
+                  </div>
+                </div>
+                <h5 class="text-primary">Nueva Contraseña</h5>
+                <p class="text-muted fs-13">Tu nueva contraseña debe ser diferente a la anterior</p>
+              </div>
+
+              <div class="p-2">
+                <form [formGroup]="passresetForm" (ngSubmit)="onSubmit()">
+
+                  <div class="mb-3">
+                    <label class="form-label" for="password-input">Contraseña</label>
+                    <div class="input-group auth-pass-inputgroup">
+                      <span class="input-group-text"><i class="ri-lock-line"></i></span>
+                      <input [type]="passwordField ? 'text' : 'password'" class="form-control pe-5 password-input"
+                        placeholder="Nueva contraseña" id="password-input"
+                        pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                        formControlName="password" [ngClass]="{ 'is-invalid': submitted && f['password'].errors }">
+                      <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted password-addon"
+                        type="button" (click)="togglepasswordField()">
+                        <i class="ri-eye-fill align-middle"></i>
+                      </button>
+                      @if(submitted && f['password'].errors) {
+                        <div class="invalid-feedback">
+                          @if(f['password'].errors['required']) { La contraseña es requerida }
+                        </div>
+                      }
+                    </div>
+                    <div class="form-text fs-12">Mínimo 8 caracteres.</div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label" for="confirm-password-input">Confirmar Contraseña</label>
+                    <div class="input-group auth-pass-inputgroup">
+                      <span class="input-group-text"><i class="ri-lock-2-line"></i></span>
+                      <input [type]="confirmField ? 'text' : 'password'" class="form-control pe-5 password-input"
+                        placeholder="Repite la contraseña"
+                        pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                        id="confirm-password-input" formControlName="cpassword"
+                        [ngClass]="{ 'is-invalid': submitted && f['cpassword'].errors }">
+                      <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted password-addon"
+                        type="button" (click)="toggleconfirmField()">
+                        <i class="ri-eye-fill align-middle"></i>
+                      </button>
+                      @if(submitted && f['cpassword'].errors) {
+                        <div class="invalid-feedback">
+                          @if(f['cpassword'].errors['required']) { Confirma la contraseña }
+                        </div>
+                      }
+                    </div>
+                  </div>
+
+                  <div id="password-contain" class="p-3 bg-light-subtle mb-3 rounded fs-13">
+                    <p class="fw-medium mb-2">La contraseña debe contener:</p>
+                    <p id="pass-length" class="invalid mb-1"><i class="ri-close-circle-line me-1"></i>Mínimo <b>8 caracteres</b></p>
+                    <p id="pass-lower" class="invalid mb-1"><i class="ri-close-circle-line me-1"></i>Al menos una <b>minúscula</b> (a-z)</p>
+                    <p id="pass-upper" class="invalid mb-1"><i class="ri-close-circle-line me-1"></i>Al menos una <b>mayúscula</b> (A-Z)</p>
+                    <p id="pass-number" class="invalid mb-0"><i class="ri-close-circle-line me-1"></i>Al menos un <b>número</b> (0-9)</p>
+                  </div>
+
+                  <div class="mt-4">
+                    <button class="btn btn-primary w-100" type="submit">
+                      <i class="ri-save-line me-2"></i>Guardar nueva contraseña
+                    </button>
+                  </div>
+
+                </form>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="mt-4 text-center">
+            <p class="mb-0 text-muted fs-13">
+              ¿Recuerdas tu contraseña?
+              <a routerLink="/auth/signin/basic" class="fw-semibold text-primary text-decoration-underline ms-1">Iniciar sesión</a>
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="text-center">
+            <p class="mb-0 text-muted">&copy; {{year}} SANTORIN CAR WASH &mdash; Desarrollado por <strong>Richard Vilca</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>

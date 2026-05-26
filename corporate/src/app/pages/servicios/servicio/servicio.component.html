@@ -1,0 +1,83 @@
+<div class="modal-header bg-light-subtle p-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="avatar-sm flex-shrink-0">
+      <span class="avatar-title rounded-circle bg-teal-bg-subtle text-teal fs-22 shadow-sm border border-light-subtle">
+        <i class="ri-service-line"></i>
+      </span>
+    </div>
+    <div>
+      <h5 class="modal-title fw-bold text-body mb-0">{{ item ? 'Gestionar Servicio' : 'Configuración de Catálogo' }}</h5>
+      <p class="text-muted fs-12 mb-0">Definición comercial y parámetros operativos</p>
+    </div>
+  </div>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body p-4 p-sm-5">
+  <form [formGroup]="form" autocomplete="off">
+
+    <!-- Acciones Rápidas -->
+    <div class="d-flex align-items-center justify-content-between mb-4 p-2 px-3 bg-light-subtle rounded-3 border-dashed">
+      <div class="d-flex gap-4">
+        <div class="form-check form-switch custom-switch-modern">
+          <input class="form-check-input" type="checkbox" formControlName="flagActivo" id="chkServicioActivo">
+          <label class="form-check-label fw-bold text-body fs-12" for="chkServicioActivo">Servicio Vigente</label>
+        </div>
+      </div>
+      <span class="badge bg-soft-teal text-teal border border-teal-subtle px-2 py-1 fs-10 text-uppercase">
+        {{ item ? 'Edición de Configuración' : 'Alta de Servicio' }}
+      </span>
+    </div>
+
+    <!-- Definición -->
+    <div class="mb-4">
+      <p class="form-section-title"><i class="ri-article-line me-1"></i> Definición Comercial</p>
+      <div class="grid-form">
+        <div class="col-span-12">
+          <label class="form-label text-muted fs-12">Nombre del Servicio <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="nombre" placeholder="Ej: Lavado Premium"
+            maxlength="100" [class.is-invalid]="submitted && f['nombre'].errors">
+          <div class="invalid-feedback">Obligatorio (min. 3 letras)</div>
+        </div>
+        <div class="col-span-12">
+          <label class="form-label text-muted fs-12">Descripción Técnica</label>
+          <textarea class="form-control" formControlName="descripcion" rows="3" placeholder="Detalle las tareas incluidas..."
+            maxlength="1000"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parámetros -->
+    <div class="mb-0">
+      <p class="form-section-title"><i class="ri-price-tag-3-line me-1"></i> Parámetros de Operación</p>
+      <div class="grid-form">
+        <div class="col-span-6">
+          <label class="form-label text-muted fs-12">Tarifa Base (S/) <span class="text-danger">*</span></label>
+          <div class="input-group" [class.is-invalid]="submitted && f['precioBase'].errors">
+            <span class="input-group-text bg-primary-subtle text-primary fw-bold">S/</span>
+            <input type="number" class="form-control" formControlName="precioBase" placeholder="0.00" (keydown)="soloNumeros($event)">
+          </div>
+          <div class="invalid-feedback">Mínimo S/ 1.00</div>
+        </div>
+        <div class="col-span-6">
+          <label class="form-label text-muted fs-12">Tiempo Ejecución <span class="text-danger">*</span></label>
+          <div class="input-group" [class.is-invalid]="submitted && f['duracion'].errors">
+            <input type="number" class="form-control" formControlName="duracion" placeholder="30" (keydown)="soloNumeros($event)">
+            <span class="input-group-text bg-light-subtle text-muted">min</span>
+          </div>
+          <div class="invalid-feedback">Mínimo 5 min</div>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<div class="modal-footer bg-light-subtle p-4 justify-content-between">
+  <button type="button" class="btn btn-outline-dark px-4" (click)="activeModal.dismiss()">
+    <i class="ri-close-line me-1"></i>Cerrar
+  </button>
+  <button type="button" class="btn btn-primary px-5 shadow-sm" (click)="guardar()" [disabled]="guardando">
+    <i class="ri-save-3-line me-1"></i> Confirmar Servicio
+  </button>
+</div>

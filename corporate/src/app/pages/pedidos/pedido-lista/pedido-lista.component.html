@@ -1,0 +1,267 @@
+<div class="container-fluid py-4">
+
+  <!-- Header con Métricas de Rendimiento -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-sm">
+      <h4 class="fw-bold text-body mb-1">Centro de Operaciones</h4>
+      <p class="text-muted mb-0 fs-13">Monitoreo y despacho de órdenes de servicio en tiempo real.</p>
+    </div>
+    <div class="col-sm-auto mt-3 mt-sm-0">
+      <div class="hstack gap-3">
+        <div class="text-end">
+          <p class="text-muted fs-11 text-uppercase fw-bold mb-0">Volumen del Periodo</p>
+          <h5 class="mb-0 fw-bold text-primary">S/ {{ stats.monto | number:'1.2-2' }} <small class="text-muted fs-11 fw-normal">({{ stats.total }} órdenes)</small></h5>
+        </div>
+        <div class="vr text-muted opacity-25" style="height: 30px;"></div>
+        <button class="btn btn-soft-success border-dashed" (click)="exportarCSV()" [disabled]="listaFiltrada.length === 0">
+          <i class="ri-file-download-line me-1"></i> Exportar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Herramientas de Gestión -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-3">
+          <label class="form-label fs-11 text-uppercase text-muted mb-1">Filtrar por Estado</label>
+          <select class="form-select border-light bg-light-subtle" [(ngModel)]="filtroEstado" (change)="filtrar()">
+            @for(e of estadosFiltro; track e.id) {
+              <option [value]="e.id">{{ e.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md">
+          <label class="form-label fs-11 text-uppercase text-muted mb-1">Búsqueda Inteligente</label>
+          <div class="search-box">
+            <input type="text" class="form-control border-light bg-light-subtle ps-5" 
+              placeholder="Identificador de pedido, nombre de cliente o placa vehicular..."
+              [(ngModel)]="busqueda" (input)="filtrar()">
+            <i class="ri-search-eye-line search-icon text-muted ps-1"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listado Enterprise -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      @if(loading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="text-muted mt-2 mb-0 fw-medium">Actualizando órdenes...</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 180px;">Órden de Servicio</th>
+                <th>Cliente y Unidad</th>
+                <th style="width: 180px;">Registro</th>
+                <th class="text-end" style="width: 150px;">Importe Total</th>
+                <th style="width: 160px;">Estado Operativo</th>
+                <th class="text-center" style="width: 150px;">Gestión</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for(item of listaPaginada; track item.idPedido) {
+                <tr>
+                  <td>
+                    <code class="fs-13 fw-bold text-primary bg-primary-bg-subtle px-2 py-1 rounded">
+                      #{{ item.codigoPedido }}
+                    </code>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="avatar-xs flex-shrink-0">
+                        <span class="avatar-title rounded bg-light-subtle text-body border fw-bold fs-10">
+                          {{ item.placa.substring(0, 2) }}
+                        </span>
+                      </div>
+                      <div>
+                        <h6 class="fs-13 mb-0 fw-bold text-body">{{ item.nombreCliente }}</h6>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                          <span class="badge bg-dark text-white px-2 py-0 fs-11">{{ item.placa }}</span>
+                          <small class="text-muted text-uppercase fs-11">{{ item.marca }} {{ item.modelo }}</small>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fs-13 fw-medium">{{ item.fechaPedido | date:'dd MMM, yyyy' }}</span>
+                      <small class="text-muted">{{ item.fechaPedido | date:'HH:mm' }} hrs</small>
+                    </div>
+                  </td>
+                  <td class="text-end fw-bold text-body">
+                    S/ {{ item.total | number:'1.2-2' }}
+                  </td>
+                  <td>
+                    <span class="badge {{ badgeClass(item.nombreEstado) }} px-3 py-1 border border-light-subtle">
+                      {{ (item.nombreEstado || 'Pendiente') | uppercase }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="hstack gap-2 justify-content-center">
+                      <button class="btn btn-icon btn-sm btn-ghost-primary rounded-circle" (click)="verDetalle(item, detailTpl)" title="Ver Comprobante">
+                        <i class="ri-file-list-3-line fs-16"></i>
+                      </button>
+                      
+                      @if(esEstadoPendiente(item)) {
+                        <button class="btn btn-icon btn-sm btn-soft-success rounded-circle" (click)="cambiarEstado(item, 502)" title="Asignar a Planta">
+                          <i class="ri-play-circle-line fs-18"></i>
+                        </button>
+                        <button class="btn btn-icon btn-sm btn-soft-danger rounded-circle" (click)="eliminar(item)" title="Anular Órden">
+                          <i class="ri-close-circle-line fs-18"></i>
+                        </button>
+                      }
+                      
+                      @if(esEstadoEnProceso(item)) {
+                        <button class="btn btn-icon btn-sm btn-soft-info rounded-circle" (click)="cambiarEstado(item, 503)" title="Finalizar Servicio">
+                          <i class="ri-checkbox-circle-line fs-18"></i>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td colspan="6" class="text-center py-5">
+                    <div class="avatar-lg mx-auto mb-3">
+                      <div class="avatar-title bg-light-subtle text-muted display-4 rounded-circle">
+                        <i class="ri-shopping-cart-2-line"></i>
+                      </div>
+                    </div>
+                    <h5 class="text-muted">Sin Órdenes en Cola</h5>
+                    <p class="text-muted fs-13">No se detectaron pedidos pendientes o en curso.</p>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-footer bg-body border-top-0 py-3 px-4 d-flex justify-content-between align-items-center">
+          <div class="text-muted fs-12 fw-medium">
+            Mostrando <strong>{{ listaPaginada.length }}</strong> despachos de <strong>{{ listaFiltrada.length }}</strong>
+          </div>
+          <ngb-pagination
+            [(page)]="page"
+            [pageSize]="pageSize"
+            [collectionSize]="listaFiltrada.length"
+            (pageChange)="actualizarPagina()"
+            [maxSize]="5"
+            [boundaryLinks]="true"
+            class="pagination-modern mb-0"
+          >
+            <ng-template ngbPaginationFirst><i class="ri-double-left-line"></i></ng-template>
+            <ng-template ngbPaginationLast><i class="ri-double-right-line"></i></ng-template>
+            <ng-template ngbPaginationPrevious><i class="ri-arrow-left-s-line"></i></ng-template>
+            <ng-template ngbPaginationNext><i class="ri-arrow-right-s-line"></i></ng-template>
+          </ngb-pagination>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detalle Modernizado -->
+<ng-template #detailTpl let-modal>
+  <div class="modal-header bg-dark p-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="avatar-sm">
+        <span class="avatar-title rounded-circle bg-body bg-opacity-10 text-white fs-20">
+          <i class="ri-ticket-2-line"></i>
+        </span>
+      </div>
+      <div>
+        <h5 class="modal-title text-white fw-bold mb-0">Órden de Trabajo #{{ pedidoSel?.codigoPedido }}</h5>
+        <p class="text-white-50 fs-12 mb-0">Comprobante de servicios registrados</p>
+      </div>
+    </div>
+    <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body p-4 p-sm-5 bg-light-subtle">
+    @if(pedidoSel) {
+      <div class="row g-4 mb-5 border-bottom pb-4">
+        <div class="col-sm-6 border-end">
+          <p class="text-muted text-uppercase fw-bold fs-11 mb-2">Información del Cliente</p>
+          <h6 class="fw-bold text-body mb-1 fs-15">{{ pedidoSel.nombreCliente }}</h6>
+          <span class="badge bg-primary-subtle text-primary px-2 fs-10">CLIENTE REGISTRADO</span>
+        </div>
+        <div class="col-sm-6">
+          <p class="text-muted text-uppercase fw-bold fs-11 mb-2">Identificación Vehicular</p>
+          <h6 class="fw-bold text-body mb-1 fs-15">{{ pedidoSel.placa }}</h6>
+          <p class="text-muted fs-12 mb-0">{{ pedidoSel.marca }} {{ pedidoSel.modelo }}</p>
+        </div>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="table table-nowrap align-middle mb-0">
+          <thead class="bg-light-subtle">
+            <tr>
+              <th class="border-0" style="width: 60px;">ID</th>
+              <th class="border-0">Servicio Ejecutado</th>
+              <th class="border-0 text-end" style="width: 150px;">Precio Unit.</th>
+              <th class="border-0 text-end" style="width: 150px;">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for(d of detalle; track d.idPedidoDetalle; let i = $index) {
+              <tr>
+                <td class="fw-medium">0{{ i + 1 }}</td>
+                <td>
+                  <p class="fw-bold text-body mb-1">{{ d.nombreServicio }}</p>
+                  @if(d.observaciones) {
+                    <small class="text-muted italic"><i class="ri-chat-1-line me-1"></i>{{ d.observaciones }}</small>
+                  }
+                </td>
+                <td class="text-end">S/ {{ d.precioUnitario | number:'1.2-2' }}</td>
+                <td class="text-end fw-bold text-body">S/ {{ d.subtotal | number:'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="row justify-content-end mt-4">
+        <div class="col-lg-5">
+          <div class="bg-body border rounded-3 p-3">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted fs-13">Subtotal de Operaciones</span>
+              <span class="fw-bold text-body">S/ {{ pedidoSel.subtotal | number:'1.2-2' }}</span>
+            </div>
+            @if(pedidoSel.descuento > 0) {
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted fs-13">Bonificación / Descuento</span>
+                <span class="fw-bold text-danger">- S/ {{ pedidoSel.descuento | number:'1.2-2' }}</span>
+              </div>
+            }
+            <div class="d-flex justify-content-between mb-3">
+              <span class="text-muted fs-13">Impuestos (IGV 18%)</span>
+              <span class="fw-bold text-body">S/ {{ pedidoSel.igv | number:'1.2-2' }}</span>
+            </div>
+            <div class="d-flex justify-content-between border-top pt-3">
+              <h5 class="fw-bold text-body mb-0">TOTAL FINAL</h5>
+              <h5 class="fw-bold text-success mb-0">S/ {{ pedidoSel.total | number:'1.2-2' }}</h5>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+  <div class="modal-footer bg-light-subtle p-4">
+    <button type="button" class="btn btn-outline-dark px-4" (click)="modal.dismiss()">
+      <i class="ri-close-line me-1"></i>Cerrar Detalle
+    </button>
+    @if(pedidoSel?.nombreEstado === 'Pendiente') {
+      <button type="button" class="btn btn-success px-4 shadow-sm" (click)="pedidoSel && cambiarEstado(pedidoSel, 502); modal.dismiss()">
+        <i class="ri-play-line me-1"></i>Iniciar Ejecución
+      </button>
+    }
+  </div>
+</ng-template>

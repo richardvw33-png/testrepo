@@ -1,0 +1,156 @@
+<div class="container-fluid py-4">
+
+  <!-- Header de Inteligencia de Negocios -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-sm">
+      <h4 class="fw-bold text-body mb-1">Métricas y Reportes Operativos</h4>
+      <p class="text-muted mb-0 fs-13">Análisis de rendimiento, ingresos y flujo de servicios por periodo.</p>
+    </div>
+  </div>
+
+  <!-- Filtros de Auditoría -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <div class="row g-4 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label fs-11 text-uppercase text-muted fw-bold">Desde</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light-subtle border-end-0"><i class="ri-calendar-line text-primary"></i></span>
+            <input type="date" class="form-control border-start-0 ps-0" [(ngModel)]="fechaInicio">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fs-11 text-uppercase text-muted fw-bold">Hasta</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light-subtle border-end-0"><i class="ri-calendar-check-line text-success"></i></span>
+            <input type="date" class="form-control border-start-0 ps-0" [(ngModel)]="fechaFin">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fs-11 text-uppercase text-muted fw-bold">Estado de Despacho</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light-subtle border-end-0"><i class="ri-flag-line text-warning"></i></span>
+            <select class="form-select bg-light-subtle border-start-0 ps-0" [(ngModel)]="idEstado">
+              @for(e of estados; track e.id) {
+                <option [value]="e.id">{{ e.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="hstack gap-2">
+            <button class="btn btn-primary flex-grow-1 shadow-sm" (click)="cargarVentas()" [disabled]="loadingVentas">
+              @if(loadingVentas) { <span class="spinner-border spinner-border-sm me-2"></span> }
+              @else { <i class="ri-search-eye-line me-1"></i> }
+              Consultar
+            </button>
+            <button class="btn btn-success-subtle shadow-sm" (click)="exportarCSV()" [disabled]="ventas.length === 0" title="Descargar Excel">
+              <i class="ri-file-excel-2-line"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visualización Gráfica -->
+  @if(chartOptions && chartOptions.series && chartOptions.series[0].data.length > 0) {
+    <div class="card border-0 shadow-sm mb-4 overflow-hidden border-top border-4 border-primary">
+      <div class="card-header bg-body py-3 border-0">
+        <h6 class="card-title mb-0 fw-bold text-body"><i class="ri-pulse-line me-2 text-primary"></i>Evolución de Ingresos</h6>
+      </div>
+      <div class="card-body p-0">
+        <div class="px-4 pb-4">
+          <apx-chart
+            [series]="chartOptions.series"
+            [chart]="chartOptions.chart"
+            [xaxis]="chartOptions.xaxis"
+            [yaxis]="chartOptions.yaxis"
+            [dataLabels]="chartOptions.dataLabels"
+            [stroke]="chartOptions.stroke"
+            [colors]="chartOptions.colors"
+            [title]="chartOptions.title"
+            [grid]="chartOptions.grid"
+            [fill]="chartOptions.fill"
+          ></apx-chart>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Detalle de Transacciones -->
+  <div class="card border-0 shadow-sm overflow-hidden">
+    <div class="card-header bg-body d-flex align-items-center justify-content-between py-3 border-bottom-dashed">
+      <h6 class="card-title mb-0 fw-bold text-body">Registros de Venta</h6>
+      <div class="text-end">
+        <p class="text-muted fs-11 text-uppercase fw-bold mb-0">Recaudación Total</p>
+        <h5 class="mb-0 fw-bold text-success">S/ {{ totalVentas | number:'1.2-2' }}</h5>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      @if(loadingVentas) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="text-muted mt-3 fw-medium">Procesando información...</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr class="fs-12 text-muted text-uppercase">
+                <th style="width: 120px;">Código</th>
+                <th style="width: 160px;">Fecha / Hora</th>
+                <th>Cliente y Unidad</th>
+                <th>Servicio Realizado</th>
+                <th style="width: 150px;">Estado</th>
+                <th class="text-end" style="width: 140px;">Importe (S/)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for(item of ventas; track $index) {
+                <tr>
+                  <td><span class="badge bg-primary-subtle text-primary fs-12">#{{ item.codigoPedido }}</span></td>
+                  <td class="fs-13 text-muted">
+                    <i class="ri-time-line me-1 align-bottom"></i>{{ item.fechaPedido | date:'dd/MM/yyyy HH:mm' }}
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fw-bold text-body fs-13">{{ item.nombreCliente }}</span>
+                      <span class="text-muted fs-11"><i class="ri-car-line me-1"></i>{{ item.placa }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="text-body fs-13">{{ item.nombreServicio }}</span>
+                      <span class="text-muted fs-11">{{ item.tipoServicio }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge {{ badgeClass(item.estadoPedido) }} px-3 py-1">
+                      {{ item.estadoPedido || 'Sin especificar' | uppercase }}
+                    </span>
+                  </td>
+                  <td class="text-end fw-bold text-body fs-14">S/ {{ item.subtotalDetalle | number:'1.2-2' }}</td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td colspan="6" class="text-center py-5">
+                    <div class="avatar-lg mx-auto mb-3">
+                      <div class="avatar-title bg-light-subtle text-muted display-4 rounded-circle">
+                        <i class="ri-file-search-line"></i>
+                      </div>
+                    </div>
+                    <h5 class="text-muted">No hay datos para mostrar</h5>
+                    <p class="text-muted fs-13">Intente ampliar el rango de fechas o cambiar los filtros.</p>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+
+</div>

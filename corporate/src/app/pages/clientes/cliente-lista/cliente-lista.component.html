@@ -1,0 +1,202 @@
+<div class="container-fluid py-4">
+
+  <!-- Header Dinámico -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-sm">
+      <div>
+        <h4 class="fw-bold text-body mb-1">Base de Datos de Clientes</h4>
+        <p class="text-muted mb-0 fs-13">Administración de expedientes vehiculares y perfiles de fidelización.</p>
+      </div>
+    </div>
+    <div class="col-sm-auto mt-3 mt-sm-0">
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-success border-dashed shadow-sm" (click)="exportarCSV()" [disabled]="listaFiltrada.length === 0">
+          <i class="ri-file-user-line me-1"></i> Exportar Clientes
+        </button>
+        <button class="btn btn-primary shadow-sm px-4" (click)="abrirModal()">
+          <i class="ri-user-add-fill me-1"></i> Nuevo Expediente
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estadísticas Compactas -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm bg-primary bg-opacity-10 mb-0">
+        <div class="card-body p-3">
+          <div class="d-flex align-items-center">
+            <div class="avatar-xs flex-shrink-0 me-3">
+              <span class="avatar-title rounded bg-primary text-white"><i class="ri-team-line"></i></span>
+            </div>
+            <div>
+              <p class="text-muted fs-11 text-uppercase fw-bold mb-0">Total Registrados</p>
+              <h5 class="mb-0 fw-bold">{{ lista.length }}</h5>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm bg-success bg-opacity-10 mb-0">
+        <div class="card-body p-3">
+          <div class="d-flex align-items-center">
+            <div class="avatar-xs flex-shrink-0 me-3">
+              <span class="avatar-title rounded bg-success text-white"><i class="ri-refresh-line"></i></span>
+            </div>
+            <div>
+              <p class="text-muted fs-11 text-uppercase fw-bold mb-0">Recurrentes</p>
+              <h5 class="mb-0 fw-bold">{{ totalRecurrentes }}</h5>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm bg-info bg-opacity-10 mb-0">
+        <div class="card-body p-3">
+          <div class="d-flex align-items-center">
+            <div class="avatar-xs flex-shrink-0 me-3">
+              <span class="avatar-title rounded bg-info text-white"><i class="ri-fingerprint-line"></i></span>
+            </div>
+            <div>
+              <p class="text-muted fs-11 text-uppercase fw-bold mb-0">Con Identificación</p>
+              <h5 class="mb-0 fw-bold">{{ totalConDocumento }}</h5>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+      <div class="row align-items-center g-3">
+        <div class="col-md">
+          <div class="search-box">
+            <input type="text" class="form-control border-light bg-light-subtle ps-5" 
+              placeholder="Buscar por nombre, documento, teléfono o email..."
+              [(ngModel)]="busqueda" (input)="filtrar()">
+            <i class="ri-search-line search-icon text-muted ps-1"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla Clientes -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      @if(loading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="text-muted mt-2 mb-0 fw-medium">Consultando expedientes...</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 250px;">Nombre del Cliente</th>
+                <th style="width: 150px;">Documento</th>
+                <th style="width: 180px;">Contacto</th>
+                <th>Dirección</th>
+                <th style="width: 120px;">Tipo</th>
+                <th class="text-center" style="width: 100px;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for(item of listaPaginada; track item.idCliente) {
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="avatar-xs flex-shrink-0">
+                        <span class="avatar-title rounded-circle bg-light-subtle text-primary fw-bold">
+                          {{ item.nombre.charAt(0) | uppercase }}
+                        </span>
+                      </div>
+                      <div>
+                        <h6 class="fs-13 mb-0 fw-bold text-body">{{ item.nombre }} {{ item.apellido }}</h6>
+                        <small class="text-muted">ID: {{ item.idCliente }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column">
+                      <span class="fs-12 fw-bold text-muted">{{ tipoDocLabel(item.tipoDocumento) }}</span>
+                      <span class="fs-13">{{ item.nroDocumento || '—' }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="d-flex flex-column gap-1">
+                      <span class="fs-13"><i class="ri-phone-line text-muted me-1"></i>{{ item.telefono || '—' }}</span>
+                      <span class="fs-12 text-muted text-truncate" style="max-width: 160px;">{{ item.email || '—' }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <p class="text-muted fs-12 mb-0 text-truncate" style="max-width: 250px;" title="{{ item.direccion }}">
+                      {{ item.direccion || 'No registrada' }}
+                    </p>
+                  </td>
+                  <td>
+                    @if(item.flagRecurrente) {
+                      <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                        <i class="ri-vip-crown-line me-1"></i>RECURRENTE
+                      </span>
+                    } @else {
+                      <span class="badge bg-secondary-subtle text-secondary px-2 py-1">ESPORÁDICO</span>
+                    }
+                  </td>
+                  <td>
+                    <div class="hstack gap-2 justify-content-center">
+                      <button class="btn btn-icon btn-sm btn-ghost-primary rounded-circle" (click)="abrirModal(item)" title="Ver Ficha">
+                        <i class="ri-id-card-line fs-16"></i>
+                      </button>
+                      <button class="btn btn-icon btn-sm btn-ghost-danger rounded-circle" (click)="eliminar(item)" title="Eliminar">
+                        <i class="ri-delete-bin-line fs-16"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td colspan="6" class="text-center py-5">
+                    <div class="avatar-lg mx-auto mb-3">
+                      <div class="avatar-title bg-light-subtle text-muted display-4 rounded-circle">
+                        <i class="ri-user-search-line"></i>
+                      </div>
+                    </div>
+                    <h5 class="text-muted">Sin Clientes Registrados</h5>
+                    <p class="text-muted fs-13">Inicie un nuevo expediente para comenzar la gestión.</p>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="card-footer bg-body border-top-0 py-3 px-4 d-flex justify-content-between align-items-center">
+          <div class="text-muted fs-12 fw-medium">
+            Expedientes filtrados: <strong>{{ listaFiltrada.length }}</strong> de <strong>{{ lista.length }}</strong>
+          </div>
+          <ngb-pagination
+            [(page)]="page"
+            [pageSize]="pageSize"
+            [collectionSize]="listaFiltrada.length"
+            (pageChange)="actualizarPagina()"
+            [maxSize]="5"
+            [boundaryLinks]="true"
+            class="pagination-modern mb-0"
+          >
+            <ng-template ngbPaginationFirst><i class="ri-double-left-line"></i></ng-template>
+            <ng-template ngbPaginationLast><i class="ri-double-right-line"></i></ng-template>
+            <ng-template ngbPaginationPrevious><i class="ri-arrow-left-s-line"></i></ng-template>
+            <ng-template ngbPaginationNext><i class="ri-arrow-right-s-line"></i></ng-template>
+          </ngb-pagination>
+        </div>
+      }
+    </div>
+  </div>
+</div>

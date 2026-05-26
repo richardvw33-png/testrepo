@@ -1,0 +1,112 @@
+<div class="modal-header bg-light-subtle p-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="avatar-sm flex-shrink-0">
+      <span class="avatar-title rounded-circle bg-primary-bg-subtle text-primary fs-22 shadow-sm border border-light-subtle">
+        <i class="ri-calendar-event-line"></i>
+      </span>
+    </div>
+    <div>
+      <h5 class="modal-title fw-bold text-body mb-0">{{ item ? 'Gestionar Cita' : 'Programación de Servicio' }}</h5>
+      <p class="text-muted fs-12 mb-0">Gestión de turnos y disponibilidad operativa</p>
+    </div>
+  </div>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body p-4 p-sm-5">
+  @if(cargandoDatos) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-muted mt-3 fw-medium">Consultando disponibilidad...</p>
+    </div>
+  } @else {
+  <form [formGroup]="form" autocomplete="off">
+
+    <!-- Acciones Rápidas -->
+    <div class="d-flex align-items-center justify-content-between mb-4 p-2 px-3 bg-light-subtle rounded-3 border-dashed">
+      <div class="d-flex gap-4">
+        <span class="fs-12 fw-bold text-body"><i class="ri-information-line me-1 text-primary"></i> Estado de Reserva:</span>
+        <span class="badge {{ badgeClass(item?.nombreEstadoCita || 'Pendiente') }} px-3">
+          {{ (item?.nombreEstadoCita || 'Pendiente') | uppercase }}
+        </span>
+      </div>
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fs-10 text-uppercase">
+        {{ item ? 'Edición de Reserva' : 'Nueva Cita' }}
+      </span>
+    </div>
+
+    <!-- Identificación -->
+    <div class="mb-4">
+      <p class="form-section-title"><i class="ri-user-search-line me-1"></i> Identificación de Unidad</p>
+      <div class="grid-form">
+        <div class="col-span-6">
+          <label class="form-label text-muted fs-12">Cliente Titular</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light-subtle text-muted"><i class="ri-user-line"></i></span>
+            <select class="form-select bg-light-subtle" formControlName="idCliente" (change)="onClienteChange()">
+              <option [ngValue]="null">Seleccionar titular...</option>
+              @for(c of clientes; track c.idCliente) { <option [ngValue]="c.idCliente">{{ c.nombre }} {{ c.apellido }}</option> }
+            </select>
+          </div>
+        </div>
+        <div class="col-span-6">
+          <label class="form-label text-muted fs-12">Vehículo Asignado</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light-subtle text-muted"><i class="ri-car-line"></i></span>
+            <select class="form-select bg-light-subtle" formControlName="idVehiculo" [attr.disabled]="!f['idCliente'].value ? '' : null">
+              <option [ngValue]="null">Elija unidad...</option>
+              @for(v of vehiculos; track v.idVehiculo) { <option [ngValue]="v.idVehiculo">{{ v.placa }}</option> }
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Programación -->
+    <div class="mb-0">
+      <p class="form-section-title"><i class="ri-timer-flash-line me-1"></i> Parámetros de la Cita</p>
+      <div class="grid-form">
+        <div class="col-span-8">
+          <label class="form-label text-muted fs-12">Servicio Requerido</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light-subtle text-muted"><i class="ri-service-line"></i></span>
+            <select class="form-select bg-light-subtle" formControlName="idServicio">
+              <option [ngValue]="null">Seleccionar del catálogo...</option>
+              @for(s of servicios; track s.idServicio) { <option [ngValue]="s.idServicio">{{ s.nombre }}</option> }
+            </select>
+          </div>
+          @if(selectedService) {
+            <div class="mt-2 p-2 px-3 bg-primary-subtle rounded-3 d-flex justify-content-between align-items-center">
+              <span class="fs-11 fw-bold text-primary"><i class="ri-money-dollar-circle-line me-1"></i> Precio Base: S/ {{ selectedService.precioBase | number:'1.2-2' }}</span>
+              <span class="fs-11 fw-bold text-body"><i class="ri-time-line me-1"></i> Duración: {{ selectedService.duracionMinutos }} min</span>
+            </div>
+          }
+        </div>
+        <div class="col-span-4">
+          <label class="form-label text-muted fs-12">Fecha y Hora</label>
+          <div class="input-group">
+            <span class="input-group-text bg-primary text-white border-primary"><i class="ri-calendar-check-line"></i></span>
+            <input type="text" class="form-control border-primary-subtle" formControlName="fechaCita"
+              mwlFlatpickr [altInput]="true" [enableTime]="true" [time24hr]="true"
+              altFormat="d/m/Y h:i K" dateFormat="Y-m-dTH:i:S" placeholder="Elegir...">
+          </div>
+        </div>
+        <div class="col-span-12">
+          <label class="form-label text-muted fs-12">Indicaciones Especiales</label>
+          <textarea class="form-control bg-light-subtle" formControlName="notas" rows="3" placeholder="Anotaciones para el personal de planta..."></textarea>
+        </div>
+      </div>
+    </div>
+
+  </form>
+  }
+</div>
+
+<div class="modal-footer bg-light-subtle p-4 justify-content-between">
+  <button type="button" class="btn btn-outline-dark px-4" (click)="activeModal.dismiss()">
+    <i class="ri-close-line me-1"></i>Cerrar
+  </button>
+  <button type="button" class="btn btn-primary px-5 shadow-sm" (click)="guardar()" [disabled]="guardando || cargandoDatos">
+    <i class="ri-save-3-line me-1"></i> Confirmar Cita
+  </button>
+</div>

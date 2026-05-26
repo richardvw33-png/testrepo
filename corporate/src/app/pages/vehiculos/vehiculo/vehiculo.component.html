@@ -1,0 +1,97 @@
+<div class="modal-header bg-light-subtle p-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="avatar-sm flex-shrink-0">
+      <span class="avatar-title rounded-circle bg-dark-bg-subtle text-body fs-22 shadow-sm border border-light-subtle">
+        <i class="ri-car-line"></i>
+      </span>
+    </div>
+    <div>
+      <h5 class="modal-title fw-bold text-body mb-0">{{ item ? 'Gestionar Vehículo' : 'Nueva Unidad' }}</h5>
+      <p class="text-muted fs-12 mb-0">Especificaciones técnicas y propiedad</p>
+    </div>
+  </div>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body p-4 p-sm-5">
+  @if(cargandoDatos) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-muted mt-3 fw-medium">Sincronizando registros...</p>
+    </div>
+  } @else {
+  <form [formGroup]="form" autocomplete="off">
+
+    <!-- Acciones Rápidas -->
+    <div class="d-flex align-items-center justify-content-between mb-4 p-2 px-3 bg-light-subtle rounded-3 border-dashed">
+      <div class="d-flex gap-4">
+        <div class="form-check form-switch custom-switch-modern">
+          <input class="form-check-input" type="checkbox" formControlName="flagActivo" id="chkVehiculoActivo">
+          <label class="form-check-label fw-bold text-body fs-12" for="chkVehiculoActivo">Unidad Operativa</label>
+        </div>
+      </div>
+      <span class="badge bg-soft-dark text-body border border-dark-subtle px-2 py-1 fs-10 text-uppercase">
+        {{ item ? 'Edición de Ficha' : 'Alta Vehicular' }}
+      </span>
+    </div>
+
+    <!-- Sección: Titular -->
+    <div class="mb-4">
+      <p class="form-section-title"><i class="ri-user-star-line me-1"></i> Titular del Vehículo</p>
+      <div class="grid-form">
+        <div class="col-span-12">
+          <label class="form-label text-muted fs-12">Propietario Registrado</label>
+          <select class="form-select bg-light-subtle" formControlName="idCliente" [class.is-invalid]="submitted && f['idCliente'].errors">
+            <option [ngValue]="null">Seleccionar titular...</option>
+            @for(c of clientes; track c.idCliente) { <option [ngValue]="c.idCliente">{{ c.nombre }} {{ c.apellido }}</option> }
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección: Especificaciones -->
+    <div class="mb-0">
+      <p class="form-section-title"><i class="ri-settings-3-line me-1"></i> Ficha Técnica</p>
+      <div class="grid-form">
+        <div class="col-span-3">
+          <label class="form-label text-muted fs-12">Placa <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <span class="input-group-text bg-primary text-white border-primary"><i class="ri-hashtag"></i></span>
+            <input type="text" class="form-control text-uppercase fw-bold border-primary-subtle" formControlName="placa"
+              placeholder="ABC-123" maxlength="10" (input)="placaInput($event)">
+          </div>
+        </div>
+
+        <div class="col-span-3">
+          <label class="form-label text-muted fs-12">Color <span class="text-danger">*</span></label>
+          <input type="text" class="form-control bg-light-subtle" formControlName="color" placeholder="Ej: Gris" maxlength="30">
+        </div>
+
+        <div class="col-span-3">
+          <label class="form-label text-muted fs-12">Marca <span class="text-danger">*</span></label>
+          <input type="text" class="form-control bg-light-subtle" formControlName="marca" placeholder="Toyota" maxlength="50">
+        </div>
+
+        <div class="col-span-3">
+          <label class="form-label text-muted fs-12">Modelo <span class="text-danger">*</span></label>
+          <input type="text" class="form-control bg-light-subtle" formControlName="modelo" placeholder="Rav4" maxlength="50">
+        </div>
+
+        <div class="col-span-4">
+          <label class="form-label text-muted fs-12">Año de Fabricación <span class="text-danger">*</span></label>
+          <input type="number" class="form-control bg-light-subtle" formControlName="anio" placeholder="2024" (keydown)="soloNumeros($event)">
+        </div>
+      </div>
+    </div>
+
+  </form>
+  }
+</div>
+
+<div class="modal-footer bg-light-subtle p-4 justify-content-between">
+  <button type="button" class="btn btn-outline-dark px-4" (click)="activeModal.dismiss()">Cerrar</button>
+  <button type="button" class="btn btn-primary px-5 shadow-sm" (click)="guardar()" [disabled]="guardando || cargandoDatos">
+    @if(guardando) { <span class="spinner-border spinner-border-sm me-2"></span> }
+    @else { <i class="ri-save-3-line me-1"></i> Confirmar }
+  </button>
+</div>

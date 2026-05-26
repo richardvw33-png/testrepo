@@ -1,0 +1,72 @@
+<div class="modal-content border-0 bg-white">
+    <div class="modal-header p-3 bg-info-subtle">
+        <h5 class="modal-title" id="exampleModalLabel">Nuevo Ticket de Atención</h5>
+        <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="tablelist-form bg-white" autocomplete="off">
+        <div class="modal-body bg-white">
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <label for="tipo-field" class="form-label">Tipo de Ticket</label>
+                    <select class="form-control" data-choices id="tipo-field" formControlName="idTipoTicket" 
+                            [ngClass]="{'is-invalid': submitted && f['idTipoTicket'].errors}">
+                        <option [value]="20001">Incidente (Interno)</option>
+                        <option [value]="20002">Reclamo (Cliente)</option>
+                    </select>
+                </div>
+                <div class="col-lg-6">
+                    <label for="prioridad-field" class="form-label">Prioridad</label>
+                    <select class="form-control" data-choices id="prioridad-field" formControlName="idPrioridad"
+                            [ngClass]="{'is-invalid': submitted && f['idPrioridad'].errors}">
+                        <option [value]="20201">Baja</option>
+                        <option [value]="20202">Media</option>
+                        <option [value]="20203">Alta</option>
+                    </select>
+                </div>
+                <div class="col-lg-12">
+                    <label for="asunto-field" class="form-label">Asunto</label>
+                    <input type="text" id="asunto-field" class="form-control" placeholder="Resumen del problema" 
+                           formControlName="asunto" [ngClass]="{'is-invalid': submitted && f['asunto'].errors}" />
+                    <div *ngIf="submitted && f['asunto'].errors" class="invalid-feedback">
+                        Por favor ingrese un asunto válido (máx 150 caracteres).
+                    </div>
+                </div>
+                <div class="col-lg-12">
+                    <label for="descripcion-field" class="form-label">Descripción Detallada</label>
+                    <textarea class="form-control" id="descripcion-field" rows="3" 
+                              placeholder="Explique detalladamente lo ocurrido..." formControlName="descripcion"></textarea>
+                </div>
+                <div class="col-lg-6">
+                    <label for="pedido-field" class="form-label">Pedido Relacionado <span class="text-muted fw-normal">(Opcional)</span></label>
+                    <select class="form-control" id="pedido-field" formControlName="idPedido" (change)="onPedidoChange()">
+                        <option [value]="0">-- Ninguno --</option>
+                        <option *ngFor="let p of pedidos" [value]="p.idPedido">{{ p.codigoPedido }} - {{ p.nombreCliente }}</option>
+                    </select>
+                </div>
+                <div class="col-lg-6">
+                    <label for="cliente-field" class="form-label">Cliente</label>
+                    <select class="form-control" id="cliente-field" formControlName="idCliente">
+                        <option [value]="0">-- Seleccionar Cliente --</option>
+                        <option *ngFor="let c of clientes" [value]="c.idCliente">{{ c.apellido }}, {{ c.nombre }}</option>
+                    </select>
+                </div>
+                <div class="col-lg-12">
+                    <label for="responsable-field" class="form-label text-primary fw-bold">Responsable Asignado <span class="text-muted fw-normal">(Opcional)</span></label>
+                    <select class="form-control border-primary" id="responsable-field" formControlName="idUsuarioAsignado">
+                        <option [value]="0">-- Dejar sin asignar por ahora --</option>
+                        <option *ngFor="let u of usuarios" [value]="u.idUsuario">{{ u.nombre }} {{ u.apellido }}</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <div class="hstack gap-2 justify-content-end">
+                <button type="button" class="btn btn-light" (click)="activeModal.dismiss()">Cerrar</button>
+                <button type="submit" class="btn btn-success" id="add-btn" [disabled]="guardando">
+                    <span *ngIf="guardando" class="spinner-border spinner-border-sm me-1"></span>
+                    {{ guardando ? 'Guardando...' : 'Registrar Ticket' }}
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

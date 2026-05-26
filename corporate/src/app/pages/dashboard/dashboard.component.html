@@ -1,0 +1,291 @@
+<div class="container-fluid py-4">
+
+  <!-- Header Dinámico con Identidad Corporativa -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-sm">
+      <div class="d-flex align-items-center gap-3">
+        <div class="avatar-sm">
+          <span class="avatar-title rounded-circle bg-primary-subtle text-primary fs-20 border border-light-subtle shadow-sm">
+            <i class="ri-dashboard-fill"></i>
+          </span>
+        </div>
+        <div>
+          <h4 class="fw-bold text-body mb-0">Panel de Control Estratégico</h4>
+          <p class="text-muted mb-0 fs-12 text-uppercase fw-semibold letter-spacing-1">Resumen ejecutivo &bull; {{ today | date:'dd MMM yyyy' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if(loading) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+      <p class="text-muted mt-3 fw-medium">Sincronizando indicadores clave de rendimiento...</p>
+    </div>
+  } @else {
+
+  <!-- KPI Grid Moderno -->
+  <div class="row g-4 mb-4">
+
+    <!-- Volumen de Pedidos -->
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100 overflow-hidden">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="flex-grow-1">
+              <p class="text-muted text-uppercase fs-11 fw-bold mb-0">Órdenes del Periodo</p>
+            </div>
+            <div class="avatar-xs flex-shrink-0">
+              <span class="avatar-title rounded bg-primary-subtle text-primary fs-14">
+                <i class="ri-shopping-bag-3-line"></i>
+              </span>
+            </div>
+          </div>
+          <div class="d-flex align-items-end justify-content-between">
+            <h2 class="fw-bold text-body mb-0 counter-value">{{ stats?.totalPedidos ?? 0 }}</h2>
+            <div class="text-end">
+              <span class="badge bg-success-subtle text-success fs-10 px-2 py-1">
+                <i class="ri-arrow-up-line"></i> TENDENCIA
+              </span>
+            </div>
+          </div>
+          <div class="mt-4 pt-2 d-flex gap-2 border-top border-light">
+            <small class="text-muted">Despachos confirmados y en cola</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recaudación -->
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100 overflow-hidden border-start border-4 border-success">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="flex-grow-1">
+              <p class="text-muted text-uppercase fs-11 fw-bold mb-0">Ingresos Totales (PEN)</p>
+            </div>
+            <div class="avatar-xs flex-shrink-0">
+              <span class="avatar-title rounded bg-success-subtle text-success fs-14">
+                <i class="ri-money-dollar-circle-line"></i>
+              </span>
+            </div>
+          </div>
+          <div class="d-flex align-items-end justify-content-between">
+            <h2 class="fw-bold text-body mb-0">S/ {{ (stats?.totalIngresos ?? 0) | number:'1.2-2' }}</h2>
+          </div>
+          <div class="mt-4 pt-2 border-top border-light">
+            <div class="progress progress-sm animated-progess">
+              <div class="progress-bar bg-success" role="progressbar" [style.width.%]="85"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fidelización -->
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100 overflow-hidden">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="flex-grow-1">
+              <p class="text-muted text-uppercase fs-11 fw-bold mb-0">Tasa de Recurrencia</p>
+            </div>
+            <div class="avatar-xs flex-shrink-0">
+              <span class="avatar-title rounded bg-info-subtle text-info fs-14">
+                <i class="ri-user-heart-line"></i>
+              </span>
+            </div>
+          </div>
+          <div class="d-flex align-items-end justify-content-between">
+            <h2 class="fw-bold text-body mb-0">{{ stats?.porcentajeRecurrentes ?? 0 }}%</h2>
+            <div class="text-end">
+              <p class="text-muted fs-11 mb-0">{{ stats?.clientesActivos ?? 0 }} activos</p>
+            </div>
+          </div>
+          <div class="mt-4 pt-2 border-top border-light">
+            <small class="text-muted">Eficiencia de fidelización mensual</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ticket Promedio -->
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100 overflow-hidden bg-primary shadow-lg border-0">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            <div class="flex-grow-1">
+              <p class="text-white text-opacity-75 text-uppercase fs-11 fw-bold mb-0">Ticket Promedio</p>
+            </div>
+            <div class="avatar-xs flex-shrink-0">
+              <span class="avatar-title rounded bg-body bg-opacity-20 text-white fs-14">
+                <i class="ri-calculator-line"></i>
+              </span>
+            </div>
+          </div>
+          <div class="d-flex align-items-end justify-content-between">
+            <h2 class="fw-bold text-white mb-0">S/ {{ (stats?.ticketPromedio ?? 0) | number:'1.2-2' }}</h2>
+          </div>
+          <div class="mt-4 pt-2 border-top border-light-subtle border-opacity-10">
+            <small class="text-white text-opacity-50 italic">Valor medio por órden</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Sección de Análisis Detallado -->
+  <div class="row g-4">
+    
+    <!-- Distribución Operativa (Gráfico) -->
+    <div class="col-xl-4 col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-body py-3 border-bottom-dashed">
+          <h6 class="card-title mb-0 fw-bold text-body"><i class="ri-donut-chart-line me-2 text-primary"></i>Estado de la Operación</h6>
+        </div>
+        <div class="card-body p-4 d-flex flex-column justify-content-center">
+          @if(donutChart && donutChart.series) {
+            <apx-chart
+              [series]="donutChart.series"
+              [chart]="donutChart.chart"
+              [labels]="donutChart.labels"
+              [plotOptions]="donutChart.plotOptions"
+              [dataLabels]="donutChart.dataLabels"
+              [colors]="donutChart.colors"
+              [legend]="donutChart.legend"
+            ></apx-chart>
+          }
+
+          <div class="vstack gap-2 mt-4">
+            <div class="d-flex align-items-center justify-content-between p-2 rounded-2 bg-light-subtle bg-opacity-50">
+              <div class="d-flex align-items-center gap-2">
+                <i class="ri-checkbox-blank-circle-fill text-warning fs-10"></i>
+                <span class="fs-12 text-muted fw-medium">Órdenes Pendientes</span>
+              </div>
+              <span class="fw-bold text-body">{{ getPercent('Pendiente') }}%</span>
+            </div>
+            <div class="d-flex align-items-center justify-content-between p-2 rounded-2 bg-light-subtle bg-opacity-50">
+              <div class="d-flex align-items-center gap-2">
+                <i class="ri-checkbox-blank-circle-fill text-info fs-10"></i>
+                <span class="fs-12 text-muted fw-medium">En Ejecución</span>
+              </div>
+              <span class="fw-bold text-body">{{ getPercent('En proceso') }}%</span>
+            </div>
+            <div class="d-flex align-items-center justify-content-between p-2 rounded-2 bg-light-subtle bg-opacity-50">
+              <div class="d-flex align-items-center gap-2">
+                <i class="ri-checkbox-blank-circle-fill text-success fs-10"></i>
+                <span class="fs-12 text-muted fw-medium">Despachos Completados</span>
+              </div>
+              <span class="fw-bold text-body">{{ getPercent('Completada') }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico de Evolución -->
+    <div class="col-xl-8">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-body py-3 border-bottom-dashed">
+          <h6 class="card-title mb-0 fw-bold text-body"><i class="ri-line-chart-line me-2 text-primary"></i>Evolución de Ingresos (Anual)</h6>
+        </div>
+        <div class="card-body p-4">
+          @if(areaChart && areaChart.series) {
+            <apx-chart
+              [series]="areaChart.series"
+              [chart]="areaChart.chart"
+              [xaxis]="areaChart.xaxis"
+              [yaxis]="areaChart.yaxis"
+              [dataLabels]="areaChart.dataLabels"
+              [stroke]="areaChart.stroke"
+              [colors]="areaChart.colors"
+              [fill]="areaChart.fill"
+            ></apx-chart>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Ranking de Facturación -->
+    <div class="col-xl-4 col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-body py-3 border-bottom-dashed">
+          <h6 class="card-title mb-0 fw-bold text-body"><i class="ri-medal-2-fill me-2 text-warning"></i>Top 5 Clientes del Mes</h6>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr class="fs-11 text-muted text-uppercase">
+                  <th class="ps-4">Cliente</th>
+                  <th class="text-end">Frecuencia</th>
+                  <th class="text-end pe-4">Total Gasto</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for(c of stats?.top5Clientes; track c.cliente) {
+                  <tr>
+                    <td class="ps-4">
+                      <span class="fw-bold text-body fs-12">{{ c.cliente }}</span>
+                    </td>
+                    <td class="text-end text-muted fs-12">{{ c.cantidad }} ops</td>
+                    <td class="text-end pe-4 fw-bold text-success">S/ {{ c.totalGastado | number:'1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card-footer bg-body py-3 text-center border-0">
+          <a routerLink="/reportes" class="btn btn-primary-subtle btn-sm px-4 fw-bold">Análisis Detallado</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accesos Directos SaaS -->
+    <div class="col-xl-4 col-md-12">
+      <div class="card border-0 shadow-sm h-100 bg-light-subtle">
+        <div class="card-header bg-body py-3 border-bottom-dashed">
+          <h6 class="card-title mb-0 fw-bold text-body"><i class="ri-external-link-line me-2 text-primary"></i>Accesos Directos</h6>
+        </div>
+        <div class="card-body p-4">
+          <div class="row g-3">
+            <div class="col-6">
+              <a routerLink="/agenda" class="quick-access-card shadow-sm p-3 text-center rounded-3 bg-body d-block text-decoration-none border border-light transition-all">
+                <i class="ri-calendar-check-fill text-primary fs-24 mb-2 d-block"></i>
+                <span class="fs-12 fw-bold text-body text-uppercase">Agenda</span>
+              </a>
+            </div>
+            <div class="col-6">
+              <a routerLink="/pedidos" class="quick-access-card shadow-sm p-3 text-center rounded-3 bg-body d-block text-decoration-none border border-light transition-all">
+                <i class="ri-shopping-cart-fill text-success fs-24 mb-2 d-block"></i>
+                <span class="fs-12 fw-bold text-body text-uppercase">Pedidos</span>
+              </a>
+            </div>
+            <div class="col-6">
+              <a routerLink="/clientes" class="quick-access-card shadow-sm p-3 text-center rounded-3 bg-body d-block text-decoration-none border border-light transition-all">
+                <i class="ri-group-fill text-info fs-24 mb-2 d-block"></i>
+                <span class="fs-12 fw-bold text-body text-uppercase">Clientes</span>
+              </a>
+            </div>
+            <div class="col-6">
+              <a routerLink="/reportes" class="quick-access-card shadow-sm p-3 text-center rounded-3 bg-body d-block text-decoration-none border border-light transition-all">
+                <i class="ri-line-chart-fill text-danger fs-24 mb-2 d-block"></i>
+                <span class="fs-12 fw-bold text-body text-uppercase">Reportes</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-4 p-3 rounded-3 bg-primary bg-opacity-10 border border-primary border-opacity-10">
+            <h6 class="fs-13 fw-bold text-primary mb-1">Información de Planta</h6>
+            <p class="fs-11 text-muted mb-0">La plataforma registra un flujo optimizado. Mantenga los estados de pedido actualizados para un mejor rendimiento.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  }
+</div>

@@ -1,0 +1,49 @@
+<div class="container-fluid py-4">
+
+  <!-- Header con Acción Principal -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-sm">
+      <div>
+        <h4 class="fw-bold text-body mb-1">Agenda de Planta</h4>
+        <p class="text-muted mb-0 fs-13">Visualización y control de citas para la optimización de capacidad.</p>
+      </div>
+    </div>
+    <div class="col-sm-auto mt-3 mt-sm-0">
+      <button class="btn btn-primary shadow-sm px-4 py-2" (click)="abrirModal()">
+        <i class="ri-calendar-event-line me-1"></i> Nueva Reserva
+      </button>
+    </div>
+  </div>
+
+  <!-- Resumen de Estados (Chips Modernos) -->
+  <div class="row g-3 mb-4">
+    @for(est of estadosChips; track est.id) {
+      <div class="col-auto">
+        <div class="card border-0 shadow-sm mb-0">
+          <div class="card-body py-2 px-3 d-flex align-items-center gap-2">
+            <span class="dot-status {{ est.class }}"></span>
+            <span class="fs-12 fw-bold text-body text-uppercase">{{ est.label }}</span>
+            <span class="badge bg-light-subtle text-muted border ms-1">{{ countPorEstado(est.label) }}</span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Contenedor del Calendario Enterprise -->
+  <div class="card border-0 shadow-lg">
+    <div class="card-body p-4">
+      @if(loading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+          <p class="text-muted mt-3 fw-medium">Sincronizando cronograma...</p>
+        </div>
+      } @else {
+        <div class="calendar-wrapper">
+          <full-calendar #calendar [options]="calendarOptions"></full-calendar>
+        </div>
+      }
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,151 @@
+<div class="container-fluid py-4">
+
+  <!-- Header Moderno con Estadísticas -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-sm">
+      <div>
+        <h4 class="fw-bold text-body mb-1">Inventario de Activos Vehiculares</h4>
+        <p class="text-muted mb-0 fs-13">Registro detallado de unidades vinculadas a la cartera de clientes.</p>
+      </div>
+    </div>
+    <div class="col-sm-auto mt-3 mt-sm-0">
+      <div class="hstack gap-2">
+        <button class="btn btn-outline-success border-dashed shadow-sm" (click)="exportarCSV()" [disabled]="listaFiltrada.length === 0">
+          <i class="ri-file-excel-2-line me-1"></i> Exportar Inventario
+        </button>
+        <button class="btn btn-primary shadow-sm px-4" (click)="abrirModal()">
+          <i class="ri-car-fill me-1"></i> Registrar Unidad
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de Búsqueda y Filtros -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+      <div class="row align-items-center g-3">
+        <div class="col-md">
+          <div class="search-box">
+            <input type="text" class="form-control border-light bg-light-subtle ps-5" 
+              placeholder="Buscar por placa, marca, modelo o nombre del titular..."
+              [(ngModel)]="busqueda" (input)="filtrar()">
+            <i class="ri-search-2-line search-icon text-muted ps-1"></i>
+          </div>
+        </div>
+        <div class="col-md-auto">
+          <span class="text-muted fs-13 fw-medium">
+            <i class="ri-list-check me-1"></i> {{ listaFiltrada.length }} unidades encontradas
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla Vehículos Enterprise -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      @if(loading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="text-muted mt-3 fw-medium">Recuperando registros de unidades...</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 250px;">Placa / Identificador</th>
+                <th>Marca y Modelo</th>
+                <th style="width: 250px;">Titular Responsable</th>
+                <th style="width: 150px;">Estado</th>
+                <th class="text-center" style="width: 120px;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for(item of listaPaginada; track item.idVehiculo) {
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="avatar-xs flex-shrink-0">
+                        <span class="avatar-title rounded bg-light-subtle text-body fw-bold border">
+                          <i class="ri-car-line fs-16"></i>
+                        </span>
+                      </div>
+                      <div>
+                        <h6 class="fs-14 mb-0 fw-bold text-body text-uppercase letter-spacing-1">{{ item.placa }}</h6>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <h6 class="fs-13 mb-1 fw-bold text-body text-uppercase">{{ item.marca }} {{ item.modelo }}</h6>
+                    <p class="text-muted fs-12 mb-0 d-flex align-items-center gap-1">
+                      <i class="ri-calendar-line opacity-75"></i> {{ item.anio || 'N/R' }} &bull; 
+                      <span class="color-dot shadow-sm" [style.background-color]="colorCircle(item.color)" style="width: 8px; height: 8px; display: inline-block; border-radius: 50%;"></span>
+                      {{ item.color }}
+                    </p>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="ri-user-3-line text-muted"></i>
+                      <span class="fs-13 text-body">{{ item.nombreCliente }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge {{ item.flagActivo ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} px-3 py-1">
+                      {{ item.flagActivo ? 'OPERATIVO' : 'EN BAJA' }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="hstack gap-2 justify-content-center">
+                      <button class="btn btn-icon btn-sm btn-ghost-primary rounded-circle" (click)="abrirModal(item)" title="Ficha Técnica">
+                        <i class="ri-edit-line fs-16"></i>
+                      </button>
+                      <button class="btn btn-icon btn-sm btn-ghost-danger rounded-circle" (click)="eliminar(item)" title="Eliminar registro">
+                        <i class="ri-delete-bin-line fs-16"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td colspan="5" class="text-center py-5">
+                    <div class="avatar-lg mx-auto mb-3">
+                      <div class="avatar-title bg-light-subtle text-muted display-4 rounded-circle">
+                        <i class="ri-car-washing-line"></i>
+                      </div>
+                    </div>
+                    <h5 class="text-muted">Sin Unidades Registradas</h5>
+                    <p class="text-muted fs-13">No se detectaron vehículos con los criterios de búsqueda actuales.</p>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginación -->
+        <div class="card-footer bg-body border-top-0 py-3 px-4 d-flex justify-content-between align-items-center">
+          <div class="text-muted fs-12 fw-medium">
+            Inventario total: <strong>{{ listaFiltrada.length }}</strong> registros
+          </div>
+          <ngb-pagination
+            [(page)]="page"
+            [pageSize]="pageSize"
+            [collectionSize]="listaFiltrada.length"
+            (pageChange)="actualizarPagina()"
+            [maxSize]="5"
+            [boundaryLinks]="true"
+            class="pagination-modern mb-0"
+          >
+            <ng-template ngbPaginationFirst><i class="ri-double-left-line"></i></ng-template>
+            <ng-template ngbPaginationLast><i class="ri-double-right-line"></i></ng-template>
+            <ng-template ngbPaginationPrevious><i class="ri-arrow-left-s-line"></i></ng-template>
+            <ng-template ngbPaginationNext><i class="ri-arrow-right-s-line"></i></ng-template>
+          </ngb-pagination>
+        </div>
+      }
+    </div>
+  </div>
+
+</div>

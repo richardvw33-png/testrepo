@@ -1,0 +1,163 @@
+<!-- ========== App Menu ========== -->
+<div class="app-menu navbar-menu">
+
+  <!-- LOGO -->
+  <div class="navbar-brand-box">
+
+    <!-- Sidebar claro -->
+    <a routerLink="/dashboard" class="logo logo-dark">
+      <span class="logo-sm">
+        <span class="scw-icon-box">
+          <i class="ri-drop-fill text-white" style="font-size:15px;"></i>
+        </span>
+      </span>
+      <span class="logo-lg">
+        <span class="scw-logo-wrap">
+          <span class="scw-icon-box">
+            <i class="ri-drop-fill text-white" style="font-size:15px;"></i>
+          </span>
+          <span class="scw-brand text-body">
+            SANTORIN
+            <small class="text-muted">CAR WASH</small>
+          </span>
+        </span>
+      </span>
+    </a>
+
+    <!-- Sidebar oscuro / degradado -->
+    <a routerLink="/dashboard" class="logo logo-light">
+      <span class="logo-sm">
+        <span class="scw-icon-box scw-icon-box--light">
+          <i class="ri-drop-fill text-white" style="font-size:15px;"></i>
+        </span>
+      </span>
+      <span class="logo-lg">
+        <span class="scw-logo-wrap">
+          <span class="scw-icon-box scw-icon-box--light">
+            <i class="ri-drop-fill text-white" style="font-size:15px;"></i>
+          </span>
+          <span class="scw-brand text-white">
+            SANTORIN
+            <small style="color:rgba(255,255,255,0.5);">CAR WASH</small>
+          </span>
+        </span>
+      </span>
+    </a>
+
+    <button type="button"
+      class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover"
+      id="vertical-hover"
+      (click)="toggleMobileMenu($event)">
+      <i class="ri-record-circle-line"></i>
+    </button>
+  </div>
+
+  <!-- Separador del logo -->
+  <div class="scw-logo-sep"></div>
+
+  <div id="scrollbar" class="h-100">
+    <div class="container-fluid h-100">
+
+      <div id="two-column-menu"></div>
+
+      <ngx-simplebar class="sidebar-menu-scroll h-100">
+        <ul class="metismenu list-unstyled navbar-nav" id="navbar-nav">
+
+          @for(item of menuItems; track $index) {
+            @if(item.isTitle) {
+              <li class="menu-title">
+                <span class="scw-section-label">{{ item.label }}</span>
+              </li>
+            } @else {
+              <li class="nav-item">
+
+                @if(hasItems(item)) {
+                  <a href="javascript:void(0);"
+                    class="is-parent nav-link menu-link has-arrow"
+                    [attr.aria-expanded]="!item.isCollapsed"
+                    (click)="toggleItem(item)">
+                    <span class="scw-nav-icon">
+                      <i class="{{ item.icon }} icon nav-icon"></i>
+                    </span>
+                    <span>{{ item.label }}</span>
+                    @if(item.badge) {
+                      <span class="badge badge-pill {{ item.badge.variant }}">{{ item.badge.text }}</span>
+                    }
+                  </a>
+
+                  <div class="collapse menu-dropdown" #collapse="ngbCollapse" [(ngbCollapse)]="item.isCollapsed">
+                    <ul class="nav nav-sm flex-column" aria-expanded="false">
+                      @for(subitem of item.subItems; track $index) {
+                        <li class="nav-item">
+                          @if(hasItems(subitem)) {
+                            <a class="nav-link" href="javascript:void(0);"
+                              [attr.data-parent]="subitem.parentId"
+                              [attr.aria-expanded]="!subitem.isCollapsed"
+                              (click)="toggleItem(subitem)">
+                              {{ subitem.label }}
+                            </a>
+                            <div class="collapse menu-dropdown sub-menu" #collapse="ngbCollapse" [(ngbCollapse)]="subitem.isCollapsed">
+                              <ul class="nav nav-sm flex-column" aria-expanded="false">
+                                @for(child of subitem.subItems; track $index) {
+                                  <li class="nav-item">
+                                    <a [routerLink]="child.link" class="nav-link"
+                                      [attr.data-parent]="child.parentId"
+                                      (click)="updateActive($event)">{{ child.label }}</a>
+                                  </li>
+                                }
+                              </ul>
+                            </div>
+                          } @else {
+                            <a [routerLink]="subitem.link" class="nav-link"
+                              [attr.data-parent]="subitem.parentId"
+                              (click)="updateActive($event)">{{ subitem.label }}</a>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  </div>
+
+                } @else {
+                  <a [routerLink]="item.link" class="side-nav-link-ref nav-link menu-link">
+                    @if(item.icon) {
+                      <span class="scw-nav-icon">
+                        <i class="{{ item.icon }} icon nav-icon"></i>
+                      </span>
+                    }
+                    <span>{{ item.label }}</span>
+                    @if(item.badge) {
+                      <span class="badge badge-pill {{ item.badge.variant }}">{{ item.badge.text }}</span>
+                    }
+                  </a>
+                }
+
+              </li>
+            }
+          }
+
+        </ul>
+      </ngx-simplebar>
+    </div>
+  </div>
+
+  <!-- Pie del sidebar -->
+  <div class="scw-sidebar-footer">
+    <div class="scw-footer-line"></div>
+    <div class="scw-footer-body">
+      <span class="scw-footer-credit">
+        <span class="scw-footer-avatar">
+          <i class="ri-code-s-slash-line"></i>
+        </span>
+        <span>
+          <span class="scw-footer-name">Richard Vilca</span>
+          <span class="scw-footer-role">Desarrollador</span>
+        </span>
+      </span>
+      <span class="badge bg-primary-subtle text-primary px-2" style="font-size:10px;">v1.0</span>
+    </div>
+  </div>
+
+  <div class="sidebar-background"></div>
+</div>
+
+<div class="vertical-overlay" (click)="SidebarHide()"></div>

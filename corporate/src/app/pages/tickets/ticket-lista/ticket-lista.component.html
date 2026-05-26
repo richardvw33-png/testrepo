@@ -1,0 +1,171 @@
+<app-breadcrumbs title="Gestión de Tickets" [breadcrumbItems]="breadcrumbItems"></app-breadcrumbs>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card" id="ticketList">
+            <div class="card-header border-0">
+                <div class="d-flex align-items-center">
+                    <h5 class="card-title mb-0 flex-grow-1">Tickets de Incidentes y Reclamos</h5>
+                    <div class="flex-shrink-0">
+                        <button class="btn btn-success add-btn" (click)="nuevoTicket()">
+                            <i class="ri-add-line align-bottom me-1"></i> Nuevo Ticket
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body border border-dashed border-end-0 border-start-0">
+                <form>
+                    <div class="row g-3">
+                        <div class="col-xxl-5 col-sm-12">
+                            <div class="search-box">
+                                <input type="text" name="searchTerm" class="form-control search" 
+                                       placeholder="      Buscar por código, asunto o cliente..." 
+                                       [(ngModel)]="busqueda" (keyup)="filtrar()">
+                                <i class="ri-search-line search-icon"></i>
+                            </div>
+                        </div>
+                        <div class="col-xxl-3 col-sm-4">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light-subtle border-light"><i class="ri-flag-line"></i></span>
+                                <select class="form-control" name="estado" [(ngModel)]="idEstado" (change)="cargar()">
+                                    <option [value]="0">Todos los Estados</option>
+                                    <option [value]="20101">Pendiente</option>
+                                    <option [value]="20102">En Revisión</option>
+                                    <option [value]="20103">En Progreso</option>
+                                    <option [value]="20104">Resuelto</option>
+                                    <option [value]="20105">Cerrado</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-xxl-2 col-sm-4">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light-subtle border-light"><i class="ri-equalizer-line"></i></span>
+                                <select class="form-control" name="tipo" [(ngModel)]="idTipo" (change)="cargar()">
+                                    <option [value]="0">Todos los Tipos</option>
+                                    <option [value]="20001">Incidente</option>
+                                    <option [value]="20002">Reclamo</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-xxl-2 col-sm-4">
+                            <button type="button" class="btn btn-primary w-100" (click)="cargar()">
+                                <i class="ri-refresh-line me-1 align-bottom"></i> Actualizar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive table-card mb-3" style="min-height: 300px;">
+                    <!-- Loading Overlay -->
+                    <div *ngIf="loading" class="position-absolute top-50 start-50 translate-middle z-3">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                    </div>
+
+                    <table class="table align-middle table-nowrap mb-0" [ngClass]="{'opacity-50': loading}">
+                        <thead class="table-light text-muted text-uppercase">
+                            <tr>
+                                <th style="width: 100px;">ID Ticket</th>
+                                <th>Asunto</th>
+                                <th>Cliente</th>
+                                <th>Responsable</th>
+                                <th class="text-center">Prioridad</th>
+                                <th class="text-center">Estado</th>
+                                <th>Fecha Registro</th>
+                                <th class="text-center">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let t of listaPaginada">
+                                <td>
+                                    <span class="fw-bold text-primary">{{ t.codigoTicket }}</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="ri-file-list-3-line fs-17 align-middle me-2 text-info"></i>
+                                        <span class="fw-medium">{{ t.asunto }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="ri-user-line me-2 text-muted fs-16"></i>
+                                        {{ formatCliente(t.nombreCliente) }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center" *ngIf="t.nombreAsignado; else sinAsignar">
+                                        <div class="avatar-xxs flex-shrink-0">
+                                            <div class="avatar-title rounded-circle bg-info-subtle text-info fs-10 text-uppercase fw-bold">
+                                                {{ t.nombreAsignado | slice:0:1 }}
+                                            </div>
+                                        </div>
+                                        <span class="ms-2 fw-medium text-muted fs-13">{{ t.nombreAsignado }}</span>
+                                    </div>
+                                    <ng-template #sinAsignar>
+                                        <span class="text-muted fs-12 font-italic"><i class="ri-user-unfollow-line me-1"></i>Sin especificar</span>
+                                    </ng-template>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge px-3 py-2 fs-11" [ngClass]="getPrioridadClass(t.idPrioridad)">
+                                        <i class="ri-error-warning-line me-1"></i>{{ t.nombrePrioridad }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge px-3 py-2 fs-11" [ngClass]="getEstadoClass(t.idEstadoTicket)">
+                                        <i class="ri-checkbox-circle-line me-1"></i>{{ t.nombreEstadoTicket }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="text-muted">
+                                        <i class="ri-calendar-2-line me-1 align-bottom"></i> {{ t.audFechaRegistro | date:'dd MMM, yyyy' }}
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="dropdown" ngbDropdown container="body">
+                                        <button class="btn btn-soft-secondary btn-sm dropdown arrow-none" type="button" ngbDropdownToggle>
+                                            <i class="ri-more-fill align-middle"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-lg" ngbDropdownMenu>
+                                            <li><a class="dropdown-item py-2" href="javascript:void(0);" (click)="verDetalle(t, 1)">
+                                                <i class="ri-eye-line align-bottom me-2 text-info"></i> Ver Historial Completo</a>
+                                            </li>
+                                            <li class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item py-2" href="javascript:void(0);" (click)="verDetalle(t, 2)">
+                                                <i class="ri-edit-2-line align-bottom me-2 text-warning"></i> Gestionar Ticket</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="noresult" *ngIf="listaPaginada.length === 0 && !loading">
+                        <div class="text-center py-5">
+                            <div class="avatar-lg mx-auto">
+                                <div class="avatar-title bg-light-subtle text-primary display-4 rounded-circle">
+                                    <i class="ri-search-2-line"></i>
+                                </div>
+                            </div>
+                            <h5 class="mt-4">Información Sin Especificar</h5>
+                            <p class="text-muted mb-0">No hay tickets registrados en este momento o bajo los filtros seleccionados.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3" *ngIf="listaFiltrada.length > 0">
+                    <div class="text-muted fs-13">
+                        Mostrando <b>{{listaPaginada.length}}</b> de <b>{{listaFiltrada.length}}</b> resultados
+                    </div>
+                    <ngb-pagination [collectionSize]="listaFiltrada.length" [(page)]="page" [pageSize]="pageSize" 
+                        (pageChange)="actualizarPagina()" class="pagination-separated pagination-sm mb-0">
+                    </ngb-pagination>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

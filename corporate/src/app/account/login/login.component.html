@@ -1,0 +1,102 @@
+<div class="auth-page-wrapper d-flex align-items-center justify-content-center min-vh-100" style="background-color: #eff2f7;">
+    
+    <div class="auth-page-content overflow-hidden">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6 col-xl-4">
+                    
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                        <!-- Top Decor Line -->
+                        <div style="height: 5px; background: linear-gradient(to right, #405189, #0ab39c);"></div>
+                        
+                        <div class="card-body p-4 p-sm-5 bg-white">
+                            
+                            <!-- Logo / Brand inside Card -->
+                            <div class="text-center mb-4 pb-2">
+                                <div class="d-inline-flex align-items-center gap-2 mb-2">
+                                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 42px; height: 48px; border-radius: 12px !important;">
+                                        <i class="ri-drop-fill fs-24 text-white"></i>
+                                    </div>
+                                    <span class="fw-bold fs-24 text-dark text-uppercase letter-spacing-1" style="color: #000 !important;">SANTORIN</span>
+                                </div>
+                                <h5 class="text-dark fw-bold fs-18 mb-1" style="color: #000 !important;">Acceso al Sistema</h5>
+                                <p class="text-muted fs-13">Ingrese sus credenciales de operador</p>
+                            </div>
+
+                            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="mt-2">
+                                
+                                <!-- Campo Usuario -->
+                                <div class="mb-3">
+                                    <label class="form-label fs-12 fw-bold text-uppercase" style="color: #000 !important;" for="email">Usuario o Email</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-0"><i class="ri-user-line text-muted"></i></span>
+                                        <input type="email" 
+                                               class="form-control form-control-lg bg-light border-0 fs-14" 
+                                               id="email" 
+                                               formControlName="email" 
+                                               [ngClass]="{ 'is-invalid': submitted && f['email'].errors }"
+                                               placeholder="Ingrese su usuario">
+                                    </div>
+                                    @if(submitted && f['email'].errors){
+                                        <div class="invalid-feedback d-block mt-1">
+                                            @if(f['email'].errors['required']){ <span class="fs-12 fw-bold">El usuario es obligatorio</span> }
+                                        </div> 
+                                    }
+                                </div>
+
+                                <!-- Campo Contraseña -->
+                                <div class="mb-4">
+                                    <label class="form-label fs-12 fw-bold text-uppercase" style="color: #000 !important;" for="password-input">Contraseña</label>
+                                    <div class="position-relative auth-pass-inputgroup">
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light border-0"><i class="ri-lock-line text-muted"></i></span>
+                                            <input [type]="fieldTextType ? 'text' : 'password'" 
+                                                   class="form-control form-control-lg bg-light border-0 fs-14 pe-5" 
+                                                   id="password-input" 
+                                                   formControlName="password"
+                                                   [ngClass]="{ 'is-invalid': submitted && f['password'].errors }"
+                                                   placeholder="••••••••">
+                                        </div>
+                                        
+                                        <button class="btn btn-link position-absolute end-0 top-0 text-muted shadow-none text-decoration-none h-100 px-3" 
+                                                type="button" style="z-index: 10;" (click)="toggleFieldTextType()">
+                                            <i class="fs-18 align-middle" [ngClass]="{'ri-eye-off-line': !fieldTextType, 'ri-eye-line': fieldTextType}"></i>
+                                        </button>
+                                        
+                                        @if(submitted && f['password'].errors){
+                                            <div class="invalid-feedback d-block mt-1">
+                                                @if(f['password'].errors['required']){ <span class="fs-12 fw-bold">La contraseña es obligatoria</span> }
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="form-check custom-checkbox mb-4">
+                                    <input class="form-check-input border-secondary" type="checkbox" value="" id="auth-remember-check">
+                                    <label class="form-check-label text-dark fs-13" style="color: #000 !important;" for="auth-remember-check">Mantener sesión iniciada</label>
+                                </div>
+
+                                <div class="mt-4">
+                                    <button class="btn btn-primary w-100 fw-bold py-3 fs-15 shadow-sm rounded-3" type="submit">
+                                        Ingresar al Panel
+                                    </button>
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Footer Info -->
+                    <div class="mt-4 text-center">
+                        <p class="mb-0 text-white-50 fs-12 fw-medium">
+                            &copy; {{year}} Santorin Car Wash &bull; v1.0
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<app-toasts aria-live="polite" aria-atomic="true"></app-toasts>

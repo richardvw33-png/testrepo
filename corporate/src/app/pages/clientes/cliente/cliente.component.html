@@ -1,0 +1,120 @@
+<div class="modal-content border-0 bg-white">
+<div class="modal-header bg-light-subtle p-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="avatar-sm flex-shrink-0">
+      <span class="avatar-title rounded-circle bg-success-bg-subtle text-success fs-22 shadow-sm border border-light-subtle">
+        <i class="ri-user-follow-line"></i>
+      </span>
+    </div>
+    <div>
+      <h5 class="modal-title fw-bold text-body mb-0">{{ item ? 'Gestionar Cliente' : 'Registro de Nuevo Titular' }}</h5>
+      <p class="text-muted fs-12 mb-0">Información de contacto y fidelización</p>
+    </div>
+  </div>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body p-4 p-sm-5 bg-white">
+  @if(cargandoDatos) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-muted mt-3 fw-medium">Sincronizando expediente...</p>
+    </div>
+  } @else {
+  <form [formGroup]="form" autocomplete="off">
+
+    <!-- Acciones Rápidas -->
+    <div class="d-flex align-items-center justify-content-between mb-4 p-2 px-3 bg-light-subtle rounded-3 border-dashed">
+      <div class="d-flex gap-4">
+        <div class="form-check form-switch custom-switch-modern">
+          <input class="form-check-input" type="checkbox" formControlName="flagActivo" id="chkClienteActivo">
+          <label class="form-check-label fw-bold text-body fs-12" for="chkClienteActivo">Cliente Vigente</label>
+        </div>
+        <div class="form-check form-switch custom-switch-modern">
+          <input class="form-check-input" type="checkbox" formControlName="flagRecurrente" id="chkClienteRecurrente">
+          <label class="form-check-label fw-bold text-body fs-12" for="chkClienteRecurrente">Cliente VIP / Recurrente</label>
+        </div>
+      </div>
+      <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fs-10 text-uppercase">
+        {{ item ? 'Edición de Perfil' : 'Nuevo Registro' }}
+      </span>
+    </div>
+
+    <!-- Identidad -->
+    <div class="mb-4">
+      <p class="form-section-title"><i class="ri-account-box-line me-1"></i> {{ isEmpresa ? 'Datos de la Empresa' : 'Identificación del Titular' }}</p>
+      <div class="grid-form">
+        <div class="col-span-4">
+          <label class="form-label text-muted fs-12">Tipo Docto.</label>
+          <select class="form-select bg-light-subtle" formControlName="tipoDocumento">
+            @for(t of tiposDoc; track t.id) {
+              <option [value]="t.id">{{ t.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-span-8">
+          <label class="form-label text-muted fs-12">{{ isEmpresa ? 'RUC' : 'Número de Documento' }} <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="ri-id-card-line"></i></span>
+            <input type="text" class="form-control" formControlName="nroDocumento" 
+              [placeholder]="isEmpresa ? '11 dígitos' : 'DNI / CE'" 
+              [maxlength]="isEmpresa ? 11 : 20"
+              (keydown)="soloDigitos($event)"
+              [class.is-invalid]="submitted && f['nroDocumento'].errors">
+          </div>
+        </div>
+        <div class="col-span-6">
+          <label class="form-label text-muted fs-12">{{ isEmpresa ? 'Razón Social' : 'Nombres' }} <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="nombre" 
+            [placeholder]="isEmpresa ? 'Ej: Corporación SAC' : 'Ej: Roberto'" 
+            maxlength="100"
+            [class.is-invalid]="submitted && f['nombre'].errors">
+        </div>
+        <div class="col-span-6" *ngIf="!isEmpresa">
+          <label class="form-label text-muted fs-12">Apellidos <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="apellido" placeholder="Ej: Mendoza" 
+            maxlength="100"
+            [class.is-invalid]="submitted && f['apellido'].errors">
+        </div>
+      </div>
+    </div>
+
+    <!-- Contacto -->
+    <div class="mb-0">
+      <p class="form-section-title"><i class="ri-phone-find-line me-1"></i> Contacto y Ubicación</p>
+      <div class="grid-form">
+        <div class="col-span-6">
+          <label class="form-label text-muted fs-12">Teléfono de Contacto</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light-subtle text-muted"><i class="ri-phone-line"></i></span>
+            <input type="tel" class="form-control" formControlName="telefono" placeholder="987654321" 
+              maxlength="20" (keydown)="soloNumerosPhone($event)">
+          </div>
+        </div>
+        <div class="col-span-6">
+          <label class="form-label text-muted fs-12">Email</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light-subtle text-muted"><i class="ri-mail-send-line"></i></span>
+            <input type="email" class="form-control" formControlName="email" placeholder="cliente@correo.com" 
+              maxlength="100" [class.is-invalid]="submitted && f['email'].errors">
+          </div>
+        </div>
+        <div class="col-span-12">
+          <label class="form-label text-muted fs-12">Dirección Fiscal / Residencia</label>
+          <input type="text" class="form-control" formControlName="direccion" placeholder="Calle, Avenida o Urbanización..."
+            maxlength="500" [class.is-invalid]="submitted && f['direccion'].errors">
+        </div>
+      </div>
+    </div>
+
+  </form>
+  }
+</div>
+
+<div class="modal-footer bg-light-subtle p-4 justify-content-between">
+  <button type="button" class="btn btn-outline-dark px-4" (click)="activeModal.dismiss()">Cerrar</button>
+  <button type="button" class="btn btn-primary px-5 shadow-sm" (click)="guardar()" [disabled]="guardando || cargandoDatos">
+    @if(guardando) { <span class="spinner-border spinner-border-sm me-2"></span> }
+    @else { <i class="ri-save-3-line me-1"></i> Confirmar }
+  </button>
+</div>
